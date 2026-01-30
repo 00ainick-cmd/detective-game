@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔍 Shadows of Deceit</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Special+Elite&family=Crimson+Text:ital@0;1&display=swap');
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Crimson Text', Georgia, serif;
+            background: #0a0a0a;
+            color: #c9b99a;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        /* Rain effect */
+        .rain {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            background: linear-gradient(to bottom, 
+                transparent 0%, 
+                rgba(0,0,0,0.3) 100%);
+            z-index: 1000;
+            opacity: 0.3;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        /* Title Screen */
+        .title-screen {
+            text-align: center;
+            padding: 100px 20px;
+            animation: fadeIn 2s;
+        }
+        
+        .title-screen h1 {
+            font-family: 'Special Elite', monospace;
+            font-size: 3rem;
+            color: #d4a857;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+            margin-bottom: 20px;
+            letter-spacing: 4px;
+        }
+        
+        .title-screen .subtitle {
+            font-style: italic;
+            font-size: 1.3rem;
+            color: #888;
+            margin-bottom: 60px;
+        }
+        
+        .start-btn {
+            font-family: 'Special Elite', monospace;
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            background: transparent;
+            border: 2px solid #d4a857;
+            color: #d4a857;
+            cursor: pointer;
+            transition: all 0.3s;
+            letter-spacing: 2px;
+        }
+        
+        .start-btn:hover {
+            background: #d4a857;
+            color: #0a0a0a;
+        }
+        
+        /* Game Screen */
+        .game-screen {
+            display: none;
+        }
+        
+        .location-header {
+            font-family: 'Special Elite', monospace;
+            font-size: 0.9rem;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-bottom: 10px;
+        }
+        
+        .scene-title {
+            font-family: 'Special Elite', monospace;
+            font-size: 1.8rem;
+            color: #d4a857;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #333;
+        }
+        
+        .scene-description {
+            font-size: 1.15rem;
+            line-height: 1.9;
+            margin-bottom: 30px;
+            color: #b8a888;
+        }
+        
+        .scene-description em {
+            color: #d4a857;
+            font-style: italic;
+        }
+        
+        /* Audio indicator */
+        .audio-indicator {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            font-family: 'Special Elite', monospace;
+            font-size: 0.8rem;
+            color: #555;
+            cursor: pointer;
+            z-index: 100;
+        }
+        
+        .audio-indicator:hover {
+            color: #d4a857;
+        }
+        
+        /* Ambient text */
+        .ambient-text {
+            font-style: italic;
+            color: #666;
+            font-size: 0.95rem;
+            padding: 15px 20px;
+            background: rgba(255,255,255,0.02);
+            border-left: 2px solid #333;
+            margin-bottom: 30px;
+        }
+        
+        /* Actions */
+        .actions {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 30px;
+        }
+        
+        .action-btn {
+            font-family: 'Crimson Text', Georgia, serif;
+            padding: 15px 20px;
+            font-size: 1.05rem;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid #333;
+            color: #c9b99a;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.2s;
+        }
+        
+        .action-btn:hover {
+            background: rgba(212,168,87,0.1);
+            border-color: #d4a857;
+            padding-left: 30px;
+        }
+        
+        .action-btn .action-key {
+            color: #d4a857;
+            font-family: 'Special Elite', monospace;
+            margin-right: 10px;
+        }
+        
+        /* Dialogue */
+        .dialogue-box {
+            background: rgba(0,0,0,0.5);
+            border: 1px solid #444;
+            padding: 25px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        
+        .dialogue-speaker {
+            font-family: 'Special Elite', monospace;
+            color: #d4a857;
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        
+        .dialogue-text {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            font-style: italic;
+        }
+        
+        /* Evidence Panel */
+        .evidence-panel {
+            position: fixed;
+            top: 0;
+            right: -350px;
+            width: 350px;
+            height: 100vh;
+            background: #111;
+            border-left: 1px solid #333;
+            padding: 30px 20px;
+            transition: right 0.3s;
+            z-index: 500;
+            overflow-y: auto;
+        }
+        
+        .evidence-panel.open {
+            right: 0;
+        }
+        
+        .evidence-panel h3 {
+            font-family: 'Special Elite', monospace;
+            color: #d4a857;
+            font-size: 1rem;
+            margin-bottom: 20px;
+            letter-spacing: 2px;
+        }
+        
+        .evidence-item {
+            padding: 12px;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid #222;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+        }
+        
+        .evidence-item .evidence-type {
+            font-family: 'Special Elite', monospace;
+            font-size: 0.7rem;
+            color: #666;
+            text-transform: uppercase;
+        }
+        
+        .evidence-toggle {
+            position: fixed;
+            top: 50%;
+            right: 20px;
+            transform: translateY(-50%);
+            font-family: 'Special Elite', monospace;
+            font-size: 0.8rem;
+            color: #666;
+            cursor: pointer;
+            writing-mode: vertical-rl;
+            letter-spacing: 2px;
+            z-index: 100;
+            transition: all 0.3s;
+        }
+        
+        .evidence-toggle:hover {
+            color: #d4a857;
+        }
+        
+        /* Typewriter effect */
+        .typewriter {
+            overflow: hidden;
+            border-right: 2px solid #d4a857;
+            white-space: nowrap;
+            animation: typing 3s steps(40, end), blink 0.75s step-end infinite;
+        }
+        
+        @keyframes typing {
+            from { width: 0 }
+            to { width: 100% }
+        }
+        
+        @keyframes blink {
+            from, to { border-color: transparent }
+            50% { border-color: #d4a857 }
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.8s;
+        }
+        
+        /* Notification */
+        .notification {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(212,168,87,0.9);
+            color: #0a0a0a;
+            padding: 12px 25px;
+            font-family: 'Special Elite', monospace;
+            font-size: 0.9rem;
+            opacity: 0;
+            transition: opacity 0.3s;
+            z-index: 1000;
+        }
+        
+        .notification.show {
+            opacity: 1;
+        }
+        
+        /* Responsive */
+        @media (max-width: 600px) {
+            .title-screen h1 {
+                font-size: 2rem;
+            }
+            .scene-title {
+                font-size: 1.4rem;
+            }
+            .evidence-panel {
+                width: 100%;
+                right: -100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="rain" id="rain"></div>
+    
+    <div class="audio-indicator" id="audioToggle">🔇 SOUND OFF</div>
+    <div class="evidence-toggle" id="evidenceToggle">📁 EVIDENCE</div>
+    
+    <div class="evidence-panel" id="evidencePanel">
+        <h3>📁 Case File</h3>
+        <div id="evidenceList">
+            <p style="color:#555; font-style:italic;">No evidence collected yet.</p>
+        </div>
+    </div>
+    
+    <div class="container">
+        <!-- Title Screen -->
+        <div class="title-screen" id="titleScreen">
+            <h1>SHADOWS OF DECEIT</h1>
+            <p class="subtitle">A noir detective mystery</p>
+            <button class="start-btn" onclick="startGame()">BEGIN INVESTIGATION</button>
+            <p style="margin-top:40px; font-size:0.9rem; color:#444;">
+                🎧 Best experienced with headphones
+            </p>
+        </div>
+        
+        <!-- Game Screen -->
+        <div class="game-screen" id="gameScreen">
+            <div class="location-header" id="locationHeader">Location</div>
+            <h2 class="scene-title" id="sceneTitle">Scene Title</h2>
+            
+            <div class="ambient-text" id="ambientText"></div>
+            
+            <div class="scene-description" id="sceneDescription"></div>
+            
+            <div class="dialogue-box" id="dialogueBox">
+                <div class="dialogue-speaker" id="dialogueSpeaker"></div>
+                <div class="dialogue-text" id="dialogueText"></div>
+            </div>
+            
+            <div class="actions" id="actions"></div>
+        </div>
+    </div>
+    
+    <div class="notification" id="notification"></div>
+    
+    <script>
+        // Game State
+        const gameState = {
+            currentScene: 'intro',
+            evidence: [],
+            talked: [],
+            examined: [],
+            audioEnabled: false
+        };
+        
+        // Audio Context
+        let audioCtx = null;
+        let ambientNodes = [];
+        
+        // Scenes
+        const scenes = {
+            intro: {
+                location: "Your Office",
+                title: "A Rainy Tuesday Night",
+                ambient: "Rain patters against the window. The neon sign across the street flickers: 'LOANS'. Your phone hasn't rung in three days.",
+                description: `The office smells of stale coffee and regret. You're nursing a glass of bourbon—the cheap stuff—when the door creaks open.
+
+She walks in like trouble wrapped in a red dress. <em>Mrs. Victoria Crane.</em> Old money. The kind that comes with secrets.
+
+"Detective," she says, voice like honey over broken glass. "My husband is dead. The police say suicide. I say murder."
+
+She slides a photograph across your desk. A man in his fifties. Distinguished. Dead.
+
+"Find the truth. Money is no object."`,
+                audioType: 'office',
+                actions: [
+                    { key: 'A', text: 'Take the case', next: 'cafe' },
+                    { key: 'B', text: 'Ask about the husband', dialogue: { speaker: 'Mrs. Crane', text: '"Richard was a banker. Powerful. He had enemies, but he also had everything to live for. We were planning a trip to Paris next month. He wouldn\'t... he couldn\'t have done this to himself."' } },
+                    { key: 'C', text: 'Ask about the police investigation', dialogue: { speaker: 'Mrs. Crane', text: '"Detective Morrison. He closed the case in two days. TWO DAYS. Said Richard shot himself in his study. But the gun was in his right hand, Detective. My husband was left-handed."' }, evidence: { type: 'Testimony', text: 'Richard Crane was left-handed, but gun found in right hand' } }
+                ]
+            },
+            
+            cafe: {
+                location: "Rosie's Diner",
+                title: "The Last Place He Was Seen",
+                ambient: "Coffee cups clink. A radio croons Sinatra. Somewhere, a waitress laughs. The smell of bacon grease hangs heavy.",
+                description: `The diner is all chrome and vinyl, stuck in a decade that forgot to end. According to Mrs. Crane, her husband met someone here the night he died.
+
+You slide into a booth with cracked leather seats. A waitress with tired eyes approaches—<em>Rosie</em> herself, by the looks of the name tag.
+
+The cook behind the counter eyes you. So does a nervous man in the corner booth, hiding behind a newspaper he hasn't turned in ten minutes.`,
+                audioType: 'cafe',
+                actions: [
+                    { key: 'A', text: 'Talk to Rosie the waitress', next: 'rosie_talk' },
+                    { key: 'B', text: 'Approach the nervous man', next: 'nervous_man' },
+                    { key: 'C', text: 'Examine the guest book by the register', action: 'examine_guestbook' },
+                    { key: 'D', text: 'Go to Crane\'s study (crime scene)', next: 'study', condition: () => gameState.evidence.length >= 2 }
+                ]
+            },
+            
+            rosie_talk: {
+                location: "Rosie's Diner",
+                title: "Rosie",
+                ambient: "The coffee machine hisses. Plates clatter in the kitchen.",
+                description: `Rosie sets down a cup of coffee you didn't order. Black. No sugar. She knows the type.
+
+"You're asking about the banker," she says. Not a question. "Came in here Tuesday night. Sat right where you're sitting."`,
+                audioType: 'cafe',
+                actions: [
+                    { key: 'A', text: '"Who was he meeting?"', dialogue: { speaker: 'Rosie', text: '"Young guy. Nervous. They argued—quiet-like, but I could tell. The banker looked scared. SCARED. I been doing this thirty years. I know scared when I see it."' }, evidence: { type: 'Testimony', text: 'Crane met a nervous young man at the diner. They argued. Crane looked scared.' } },
+                    { key: 'B', text: '"What time did they leave?"', dialogue: { speaker: 'Rosie', text: '"Crane left first. Around 9. The young guy stayed, watched him go, then followed maybe five minutes later. Left a twenty on a two-dollar coffee. Guilty money, if you ask me."' }, evidence: { type: 'Testimony', text: 'Young man followed Crane out of the diner at approximately 9:05 PM' } },
+                    { key: 'C', text: '"Did you tell the police?"', dialogue: { speaker: 'Rosie', text: '"*laughs bitterly* Police? Detective Morrison came in, asked if I saw anything unusual. I told him about the young man. He wrote nothing down. NOTHING. Just ordered pie and left."' }, evidence: { type: 'Testimony', text: 'Detective Morrison ignored witness testimony about the mysterious young man' } },
+                    { key: 'D', text: 'Return to the diner', next: 'cafe' }
+                ]
+            },
+            
+            nervous_man: {
+                location: "Rosie's Diner",
+                title: "The Man in the Corner",
+                ambient: "His coffee has gone cold. He hasn't touched it.",
+                description: `As you approach, he flinches. Up close, you can see the sweat on his brow, the way his hands tremble.
+
+"I don't know anything," he says before you even speak. "I wasn't here Tuesday. I don't know any banker."
+
+He's lying. Badly.`,
+                audioType: 'cafe',
+                actions: [
+                    { key: 'A', text: '"I didn\'t mention Tuesday."', dialogue: { speaker: 'Nervous Man', text: '"I... that\'s not... look, you don\'t understand. They\'ll kill me too if I talk. Just like they killed him."' }, evidence: { type: 'Testimony', text: 'Nervous man admits: "They\'ll kill me too if I talk. Just like they killed him."' } },
+                    { key: 'B', text: '"Who are you?"', dialogue: { speaker: 'Nervous Man', text: '"Tommy. Tommy Crane." He winces. "Yeah. Richard was my father. My REAL father. Not that he ever acknowledged me. Not until he wanted to make things right. And look where that got him."' }, evidence: { type: 'Identity', text: 'Tommy Crane - Richard Crane\'s illegitimate son' } },
+                    { key: 'C', text: 'Show him the photograph', dialogue: { speaker: 'Tommy', text: '"*his eyes fill with tears* He was going to change his will. Leave me something. Finally admit I existed. Someone didn\'t want that to happen. Someone with a lot to lose."' }, evidence: { type: 'Motive', text: 'Richard Crane was planning to change his will to include his illegitimate son Tommy' } },
+                    { key: 'D', text: 'Return to the diner', next: 'cafe' }
+                ]
+            },
+            
+            study: {
+                location: "Crane Estate",
+                title: "The Study",
+                ambient: "A grandfather clock ticks. The room smells of old books and something metallic.",
+                description: `The crime scene tape has been removed, but the chalk outline remains. Richard Crane died in his leather chair, facing the window.
+
+The police report says suicide. One shot. The gun—a .38 revolver—was found in his right hand.
+
+But Mrs. Crane said he was left-handed.
+
+A desk. A bookshelf. A window overlooking the garden. The answers are here. You just have to find them.`,
+                audioType: 'study',
+                actions: [
+                    { key: 'A', text: 'Examine the desk', action: 'examine_desk' },
+                    { key: 'B', text: 'Check the window', action: 'examine_window' },
+                    { key: 'C', text: 'Look at the bookshelf', action: 'examine_bookshelf' },
+                    { key: 'D', text: 'Confront the killer (need all evidence)', next: 'finale', condition: () => gameState.evidence.length >= 6 }
+                ]
+            },
+            
+            finale: {
+                location: "Crane Estate",
+                title: "The Truth",
+                ambient: "Your heart pounds. This is it.",
+                description: `You've pieced it together. Richard Crane wasn't killed by his illegitimate son. He was killed by someone who stood to lose everything if that will was changed.
+
+You make a call. One hour later, you're face to face with the killer.
+
+<em>Detective Morrison.</em>
+
+He's been on the Crane family payroll for years. When Richard decided to acknowledge Tommy—to change the will—Morrison's benefactors got nervous. A banker with a conscience is a dangerous thing.
+
+"You can't prove anything," Morrison sneers.
+
+But you can. The window latch. The angle of entry. The witnesses he ignored. Tommy's testimony. It all points to one truth:
+
+<em>Richard Crane was murdered. And you just solved the case.</em>`,
+                audioType: 'office',
+                actions: [
+                    { key: 'A', text: 'THE END - Play Again', next: 'restart' }
+                ]
+            }
+        };
+        
+        // Special actions
+        const specialActions = {
+            examine_guestbook: () => {
+                if (!gameState.examined.includes('guestbook')) {
+                    gameState.examined.push('guestbook');
+                    addEvidence('Physical', 'Guest book shows R. Crane signed in at 8:15 PM Tuesday');
+                    showDialogue('You', 'The guest book. Old-fashioned. Richard Crane\'s signature, clear as day. 8:15 PM. The last thing he ever signed.');
+                } else {
+                    showDialogue('You', 'I\'ve already checked the guest book.');
+                }
+            },
+            examine_desk: () => {
+                if (!gameState.examined.includes('desk')) {
+                    gameState.examined.push('desk');
+                    addEvidence('Physical', 'Unsigned document: Last Will and Testament, revised to include Thomas Crane');
+                    showDialogue('You', 'A document, half-hidden under papers. A will. Unsigned. It names Thomas Crane as beneficiary. Someone didn\'t want this signed.');
+                } else {
+                    showDialogue('You', 'The desk has given up its secrets.');
+                }
+            },
+            examine_window: () => {
+                if (!gameState.examined.includes('window')) {
+                    gameState.examined.push('window');
+                    addEvidence('Physical', 'Window latch broken from outside. Signs of forced entry.');
+                    showDialogue('You', 'The latch is broken. Not from inside—from out. Someone came through this window. The "suicide" theory just fell apart.');
+                } else {
+                    showDialogue('You', 'The window told its story.');
+                }
+            },
+            examine_bookshelf: () => {
+                if (!gameState.examined.includes('bookshelf')) {
+                    gameState.examined.push('bookshelf');
+                    addEvidence('Physical', 'Hidden safe behind books. Empty. Recently accessed.');
+                    showDialogue('You', 'A safe, hidden behind a false row of books. Empty now, but dust patterns show it held something until very recently. What secrets did Richard Crane keep here?');
+                } else {
+                    showDialogue('You', 'Just books and memories now.');
+                }
+            }
+        };
+        
+        // Audio functions
+        function initAudio() {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        
+        function playAmbience(type) {
+            if (!gameState.audioEnabled || !audioCtx) return;
+            
+            stopAmbience();
+            
+            switch(type) {
+                case 'office':
+                    createRainSound();
+                    break;
+                case 'cafe':
+                    createCafeSound();
+                    break;
+                case 'study':
+                    createStudySound();
+                    break;
+            }
+        }
+        
+        function createRainSound() {
+            const bufferSize = 2 * audioCtx.sampleRate;
+            const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+            const output = noiseBuffer.getChannelData(0);
+            
+            for (let i = 0; i < bufferSize; i++) {
+                output[i] = Math.random() * 2 - 1;
+            }
+            
+            const whiteNoise = audioCtx.createBufferSource();
+            whiteNoise.buffer = noiseBuffer;
+            whiteNoise.loop = true;
+            
+            const filter = audioCtx.createBiquadFilter();
+            filter.type = 'lowpass';
+            filter.frequency.value = 400;
+            
+            const gain = audioCtx.createGain();
+            gain.gain.value = 0.1;
+            
+            whiteNoise.connect(filter);
+            filter.connect(gain);
+            gain.connect(audioCtx.destination);
+            
+            whiteNoise.start();
+            ambientNodes.push(whiteNoise);
+        }
+        
+        function createCafeSound() {
+            // Low murmur
+            const bufferSize = 2 * audioCtx.sampleRate;
+            const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+            const output = noiseBuffer.getChannelData(0);
+            
+            for (let i = 0; i < bufferSize; i++) {
+                output[i] = Math.random() * 2 - 1;
+            }
+            
+            const noise = audioCtx.createBufferSource();
+            noise.buffer = noiseBuffer;
+            noise.loop = true;
+            
+            const filter = audioCtx.createBiquadFilter();
+            filter.type = 'bandpass';
+            filter.frequency.value = 300;
+            filter.Q.value = 0.5;
+            
+            const gain = audioCtx.createGain();
+            gain.gain.value = 0.08;
+            
+            noise.connect(filter);
+            filter.connect(gain);
+            gain.connect(audioCtx.destination);
+            
+            noise.start();
+            ambientNodes.push(noise);
+        }
+        
+        function createStudySound() {
+            // Tick tock
+            const tick = () => {
+                if (!gameState.audioEnabled) return;
+                
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                
+                osc.frequency.value = 800;
+                gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+                
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.1);
+            };
+            
+            tick();
+            const interval = setInterval(tick, 1000);
+            ambientNodes.push({ stop: () => clearInterval(interval) });
+        }
+        
+        function stopAmbience() {
+            ambientNodes.forEach(node => {
+                try {
+                    node.stop();
+                } catch(e) {
+                    // Interval-based nodes have custom stop
+                    if (node.stop) node.stop();
+                }
+            });
+            ambientNodes = [];
+        }
+        
+        // Game functions
+        function startGame() {
+            document.getElementById('titleScreen').style.display = 'none';
+            document.getElementById('gameScreen').style.display = 'block';
+            loadScene('intro');
+        }
+        
+        function loadScene(sceneId) {
+            if (sceneId === 'restart') {
+                location.reload();
+                return;
+            }
+            
+            const scene = scenes[sceneId];
+            if (!scene) return;
+            
+            gameState.currentScene = sceneId;
+            
+            document.getElementById('locationHeader').textContent = scene.location;
+            document.getElementById('sceneTitle').textContent = scene.title;
+            document.getElementById('ambientText').textContent = scene.ambient;
+            document.getElementById('sceneDescription').innerHTML = scene.description;
+            
+            // Hide dialogue
+            document.getElementById('dialogueBox').style.display = 'none';
+            
+            // Render actions
+            renderActions(scene.actions);
+            
+            // Play ambient audio
+            playAmbience(scene.audioType);
+            
+            // Fade in
+            document.getElementById('gameScreen').classList.remove('fade-in');
+            void document.getElementById('gameScreen').offsetWidth;
+            document.getElementById('gameScreen').classList.add('fade-in');
+        }
+        
+        function renderActions(actions) {
+            const container = document.getElementById('actions');
+            container.innerHTML = '';
+            
+            actions.forEach(action => {
+                // Check condition if exists
+                if (action.condition && !action.condition()) {
+                    return; // Skip this action
+                }
+                
+                const btn = document.createElement('button');
+                btn.className = 'action-btn';
+                btn.innerHTML = `<span class="action-key">[${action.key}]</span> ${action.text}`;
+                btn.onclick = () => handleAction(action);
+                container.appendChild(btn);
+            });
+        }
+        
+        function handleAction(action) {
+            // Add evidence if any
+            if (action.evidence) {
+                addEvidence(action.evidence.type, action.evidence.text);
+            }
+            
+            // Show dialogue if any
+            if (action.dialogue) {
+                showDialogue(action.dialogue.speaker, action.dialogue.text);
+            }
+            
+            // Execute special action if any
+            if (action.action && specialActions[action.action]) {
+                specialActions[action.action]();
+            }
+            
+            // Go to next scene if specified
+            if (action.next) {
+                setTimeout(() => loadScene(action.next), action.dialogue ? 2000 : 500);
+            }
+        }
+        
+        function showDialogue(speaker, text) {
+            const box = document.getElementById('dialogueBox');
+            document.getElementById('dialogueSpeaker').textContent = speaker;
+            document.getElementById('dialogueText').textContent = text;
+            box.style.display = 'block';
+        }
+        
+        function addEvidence(type, text) {
+            if (gameState.evidence.find(e => e.text === text)) return;
+            
+            gameState.evidence.push({ type, text });
+            updateEvidencePanel();
+            showNotification('📎 New evidence added to case file');
+        }
+        
+        function updateEvidencePanel() {
+            const container = document.getElementById('evidenceList');
+            container.innerHTML = gameState.evidence.map(e => `
+                <div class="evidence-item">
+                    <div class="evidence-type">${e.type}</div>
+                    <div>${e.text}</div>
+                </div>
+            `).join('');
+        }
+        
+        function showNotification(text) {
+            const notif = document.getElementById('notification');
+            notif.textContent = text;
+            notif.classList.add('show');
+            setTimeout(() => notif.classList.remove('show'), 2000);
+        }
+        
+        // Toggle evidence panel
+        document.getElementById('evidenceToggle').onclick = () => {
+            document.getElementById('evidencePanel').classList.toggle('open');
+        };
+        
+        // Toggle audio
+        document.getElementById('audioToggle').onclick = () => {
+            if (!audioCtx) initAudio();
+            
+            gameState.audioEnabled = !gameState.audioEnabled;
+            document.getElementById('audioToggle').textContent = gameState.audioEnabled ? '🔊 SOUND ON' : '🔇 SOUND OFF';
+            
+            if (gameState.audioEnabled) {
+                const scene = scenes[gameState.currentScene];
+                if (scene) playAmbience(scene.audioType);
+            } else {
+                stopAmbience();
+            }
+        };
+        
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            const key = e.key.toUpperCase();
+            const actions = document.querySelectorAll('.action-btn');
+            
+            actions.forEach(btn => {
+                if (btn.textContent.includes(`[${key}]`)) {
+                    btn.click();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
