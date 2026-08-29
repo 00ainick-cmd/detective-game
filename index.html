@@ -257,7 +257,7 @@
   let state = "menu"; // menu | playing | paused | revive | dead
   let yaw = 0, pitch = 0;
   const keys = Object.create(null);
-  const player = { x: 0, z: 10, hp: 100, invuln: 0, usedRevive: false };
+  const player = { x: 0, z: 0, hp: 100, invuln: 0, usedRevive: false };
   const gun = { mag: MAG_SIZE, reserve: START_RESERVE, reloading: false, reloadT: 0, cooldown: 0, recoil: 0 };
   const stats = { score: 0, kills: 0, wave: 1 };
   let brightness = 0.65;
@@ -561,13 +561,13 @@
   }
 
   function spawnZombie(side) {
-    const z = side < 0 ? -36 : 36;
-    const x = (Math.random() * 7.2) - 3.6;
+    const z = side < 0 ? -18 - Math.random() * 10 : 18 + Math.random() * 10;
+    const x = (Math.random() * 6.4) - 3.2;
     const mesh = makeZombie();
     mesh.position.set(x, 0, z);
     scene.add(mesh);
     const hp = ZOMBIE_HP + (stats.wave - 1) * 6;
-    const speed = 1.55 + stats.wave * 0.18 + Math.random() * 0.25;
+    const speed = 2.15 + stats.wave * 0.22 + Math.random() * 0.3;
     zombies.push({
       mesh, hp, maxHp: hp, speed, hit: 0, attack: 0, dead: false, sink: 0,
       bob: Math.random() * Math.PI * 2
@@ -765,7 +765,6 @@
 
   function onPlayerDeath() {
     player.hp = 0;
-    document.exitPointerLock();
     keys.KeyW = keys.KeyA = keys.KeyS = keys.KeyD = keys.ShiftLeft = false;
     if (!player.usedRevive) {
       state = "revive";
@@ -773,6 +772,7 @@
     } else {
       showGameOver();
     }
+    if (document.pointerLockElement) document.exitPointerLock();
     updateHUD();
   }
 
@@ -824,7 +824,7 @@
     zombies = [];
     tracers.forEach((t) => scene.remove(t.line));
     tracers.length = 0;
-    player.x = 0; player.z = 10; player.hp = 100; player.invuln = 0; player.usedRevive = false;
+    player.x = 0; player.z = 0; player.hp = 100; player.invuln = 0; player.usedRevive = false;
     yaw = 0; pitch = 0;
     gun.mag = MAG_SIZE; gun.reserve = START_RESERVE; gun.reloading = false; gun.reloadT = 0; gun.cooldown = 0; gun.recoil = 0;
     stats.score = 0; stats.kills = 0; stats.wave = 1;
@@ -942,8 +942,8 @@
       const sprint = !!(keys.ShiftLeft || keys.ShiftRight);
       const speed = (sprint ? SPRINT : WALK);
       let mx = 0, mz = 0;
-      if (keys.KeyW || keys.ArrowUp) mz -= 1;
-      if (keys.KeyS || keys.ArrowDown) mz += 1;
+      if (keys.KeyW || keys.ArrowUp) mz += 1;
+      if (keys.KeyS || keys.ArrowDown) mz -= 1;
       if (keys.KeyA || keys.ArrowLeft) mx -= 1;
       if (keys.KeyD || keys.ArrowRight) mx += 1;
       if (mx || mz) {
@@ -996,7 +996,7 @@
     buildWeapon();
     applyBrightness();
     clock = new THREE.Clock();
-    camera.position.set(0, 1.62, 10);
+    camera.position.set(0, 1.62, 0);
     tick();
   }
 
