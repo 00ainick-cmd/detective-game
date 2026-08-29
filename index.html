@@ -251,9 +251,10 @@
   const START_RESERVE = 60;
   const WALK = 6.1;
   const SPRINT = 10.2;
-  const ZOMBIE_HP = 48;
-  const BODY_DMG = 26;
-  const HEAD_DMG = 52;
+  const ZOMBIE_HP = 40;
+  const BODY_DMG = 44;
+  const HEAD_DMG = 80;
+  const AIM_COS = 0.978; // ~12° forgiveness so hip-fire still connects
 
   let renderer, scene, camera, clock;
   let state = "menu"; // menu | playing | paused | revive | dead
@@ -704,7 +705,7 @@
     if (gun.reloading || gun.cooldown > 0) return;
     if (gun.mag <= 0) { sfx("empty"); $("reloadHint").classList.add("show"); return; }
     gun.mag--;
-    gun.cooldown = 0.16;
+    gun.cooldown = 0.12;
     gun.recoil = 1;
     pitch += 0.035;
     yaw += (Math.random() - 0.5) * 0.012;
@@ -725,6 +726,18 @@
         hitZ = z;
         dist = hits[0].distance;
         head = hits[0].object === z.mesh.userData.parts.head;
+      }
+    }
+    if (!hitZ) {
+      for (const z of zombies) {
+        if (z.dead) continue;
+        const to = new THREE.Vector3(z.mesh.position.x, z.mesh.position.y + 1.2, z.mesh.position.z).sub(origin);
+        const d = to.length();
+        if (d < 0.2 || d > 36) continue;
+        to.multiplyScalar(1 / d);
+        if (dir.dot(to) > AIM_COS && d < dist) {
+          hitZ = z; head = false; dist = d;
+        }
       }
     }
     let end = origin.clone().add(dir.clone().multiplyScalar(42));
@@ -837,7 +850,7 @@
     zombies = [];
     tracers.forEach((t) => scene.remove(t.line));
     tracers.length = 0;
-    player.x = 0; player.z = 0; player.hp = 100; player.invuln = 0; player.usedRevive = false;
+    player.x = 0; player.z = 0; player.hp = 100; player.invuln = 1.6; player.usedRevive = false;
     yaw = 0; pitch = 0;
     gun.mag = MAG_SIZE; gun.reserve = START_RESERVE; gun.reloading = false; gun.reloadT = 0; gun.cooldown = 0; gun.recoil = 0;
     stats.score = 0; stats.kills = 0; stats.wave = 1;
@@ -876,15 +889,25 @@
       const dist = Math.hypot(dx, dz) || 0.001;
       const nx = dx / dist, nz = dz / dist;
       z.mesh.rotation.y = Math.atan2(nx, nz);
-      if (dist > 1.35) {
+      for (const o of zombies) {
+        if (o === z || o.dead) continue;
+        const sx = z.mesh.position.x - o.mesh.position.x;
+        const sz = z.mesh.position.z - o.mesh.position.z;
+        const sd = Math.hypot(sx, sz);
+        if (sd > 0.01 && sd < 0.95) {
+          z.mesh.position.x += (sx / sd) * (0.95 - sd) * 0.4;
+          z.mesh.position.z += (sz / sd) * (0.95 - sd) * 0.4;
+        }
+      }
+      if (dist > 1.45) {
         z.mesh.position.x += nx * z.speed * dt;
         z.mesh.position.z += nz * z.speed * dt;
         z.mesh.position.x = Math.max(-4.6, Math.min(4.6, z.mesh.position.x));
       } else {
         z.attack -= dt;
         if (z.attack <= 0) {
-          z.attack = 0.75;
-          hurtPlayer(14 + stats.wave);
+          z.attack = 1.15;
+          hurtPlayer(8 + Math.floor(stats.wave * 0.6));
           sfx("moan");
         }
       }
