@@ -45,32 +45,32 @@
     .hitmark.on { opacity: 1; }
 
     .topbar, .bottombar {
-      position: absolute; left: 24px; right: 24px;
+      position: absolute; left: 12px; right: 12px;
       display: flex; justify-content: space-between; align-items: flex-end;
-      gap: 20px;
+      gap: 10px; flex-wrap: wrap;
     }
-    .topbar { top: 18px; align-items: flex-start; }
-    .bottombar { bottom: 20px; }
+    .topbar { top: 10px; align-items: flex-start; }
+    .bottombar { bottom: 10px; }
     .stat {
       background: var(--panel);
       border: 1px solid var(--line);
-      padding: 10px 14px;
-      min-width: 110px;
+      padding: 6px 10px;
+      min-width: 72px;
       letter-spacing: 0.08em;
     }
-    .stat b { display: block; font-size: 22px; color: var(--amber); }
-    .stat span { font-size: 10px; text-transform: uppercase; color: #9a8f7c; }
-    .health-wrap { min-width: 240px; }
+    .stat b { display: block; font-size: 18px; color: var(--amber); }
+    .stat span { font-size: 9px; text-transform: uppercase; color: #9a8f7c; }
+    .health-wrap { min-width: 180px; flex: 1; }
     .health-bar {
-      margin-top: 8px; height: 10px; background: #1a1412; overflow: hidden;
+      margin-top: 5px; height: 8px; background: #1a1412; overflow: hidden;
     }
     .health-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #8b1e1e, #e24b4b); }
-    .ammo b { font-size: 28px; }
-    .ammo em { font-style: normal; color: #c9b89a; font-size: 16px; }
+    .ammo b { font-size: 20px; }
+    .ammo em { font-style: normal; color: #c9b89a; font-size: 14px; }
 
     .light-ctrl {
-      background: var(--panel); border: 1px solid var(--line); padding: 10px 14px;
-      pointer-events: auto; min-width: 180px;
+      background: var(--panel); border: 1px solid var(--line); padding: 6px 10px;
+      pointer-events: auto; min-width: 140px;
     }
     .light-ctrl label {
       display: flex; justify-content: space-between;
@@ -108,16 +108,18 @@
       background: radial-gradient(ellipse at center, rgba(8,9,11,0.72), rgba(4,5,6,0.94));
     }
     .card {
-      width: min(560px, 92vw);
+      width: min(520px, 92vw);
+      max-height: calc(100vh - 24px);
+      overflow: auto;
       background: rgba(10, 11, 13, 0.92);
       border: 1px solid var(--line);
-      padding: 36px 34px 30px;
+      padding: 22px 24px 18px;
       box-shadow: 0 24px 80px rgba(0,0,0,0.55);
     }
     .kicker { font-size: 11px; letter-spacing: 0.32em; text-transform: uppercase; color: var(--amber); }
-    h1 { font-size: clamp(28px, 5vw, 44px); margin: 8px 0 6px; font-weight: 650; }
-    .sub { color: #b9ad97; margin-bottom: 22px; line-height: 1.45; }
-    .keys { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 18px; margin: 18px 0 26px; font-size: 13px; color: #d8ccb6; }
+    h1 { font-size: clamp(22px, 4vw, 36px); margin: 6px 0 4px; font-weight: 650; }
+    .sub { color: #b9ad97; margin-bottom: 14px; line-height: 1.4; }
+    .keys { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 18px; margin: 12px 0 16px; font-size: 13px; color: #d8ccb6; }
     .keys b { color: var(--amber); margin-right: 8px; font-family: ui-monospace, monospace; }
     button.cta {
       pointer-events: auto; cursor: pointer;
@@ -129,7 +131,7 @@
     .hidden { display: none !important; }
 
     .q-title { color: var(--amber); letter-spacing: 0.16em; text-transform: uppercase; font-size: 12px; }
-    .stem { margin: 14px 0 18px; font-size: 18px; line-height: 1.4; }
+    .stem { margin: 10px 0 12px; font-size: 16px; line-height: 1.4; }
     .choices { display: grid; gap: 8px; }
     .choices button {
       pointer-events: auto; cursor: pointer; text-align: left;
@@ -163,7 +165,7 @@
       <div class="stat"><span>Kills</span><b id="killVal">0</b></div>
       <div class="light-ctrl">
         <label>Lighting <b id="lightPct">65%</b></label>
-        <input id="brightness" type="range" min="15" max="140" value="65" />
+        <input id="brightness" type="range" min="15" max="140" value="90" />
       </div>
     </div>
     <div class="banner" id="banner"><h2>Wave 1</h2><p>They're coming</p></div>
@@ -260,7 +262,7 @@
   const player = { x: 0, z: 0, hp: 100, invuln: 0, usedRevive: false };
   const gun = { mag: MAG_SIZE, reserve: START_RESERVE, reloading: false, reloadT: 0, cooldown: 0, recoil: 0 };
   const stats = { score: 0, kills: 0, wave: 1 };
-  let brightness = 0.65;
+  let brightness = 0.90;
   let zombies = [];
   let waveSpawning = false;
   let remainingToSpawn = 0;
@@ -347,11 +349,11 @@
     }, 512, 256);
   }
 
-  function applyBrightness() {
+    function applyBrightness() {
     const b = brightness;
-    if (ambient) ambient.intensity = 0.18 * b;
-    if (hemi) hemi.intensity = 0.22 * b;
-    if (fill) fill.intensity = 0.35 * b;
+    if (ambient) ambient.intensity = 0.28 * b;
+    if (hemi) hemi.intensity = 0.32 * b;
+    if (fill) fill.intensity = 0.48 * b;
     platformLights.forEach((L, i) => {
       L.intensity = (i % 7 === 3 ? 4.2 : 6.4) * b;
     });
@@ -539,9 +541,9 @@
     const skin = new THREE.MeshStandardMaterial({ color: 0x6a7a4a, roughness: 0.92 });
     const dark = new THREE.MeshStandardMaterial({ color: 0x2e3428, roughness: 0.85 });
     const cloth = new THREE.MeshStandardMaterial({ color: 0x3a2f28, roughness: 0.9 });
-    const torso = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.72, 0.28), cloth);
-    torso.position.y = 1.15;
-    const head = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.3, 0.26), skin);
+    const torso = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.78, 0.36), cloth);
+    torso.position.y = 1.18;
+    const head = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.34, 0.32), skin);
     head.position.y = 1.68;
     const eyeL = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.04, 0.04), new THREE.MeshStandardMaterial({ color: 0xff2a1a, emissive: 0xff2200, emissiveIntensity: 0.9 }));
     const eyeR = eyeL.clone();
@@ -555,8 +557,14 @@
     const legR = legL.clone();
     legL.position.set(-0.14, 0.38, 0);
     legR.position.set(0.14, 0.38, 0);
-    g.add(torso, head, eyeL, eyeR, armL, armR, legL, legR);
-    g.userData.parts = { head, torso, armL, armR, legL, legR };
+    const hitbox = new THREE.Mesh(
+      new THREE.CapsuleGeometry(0.48, 1.15, 4, 8),
+      new THREE.MeshBasicMaterial({ visible: false })
+    );
+    hitbox.position.y = 1.05;
+    hitbox.userData.hitbox = true;
+    g.add(torso, head, eyeL, eyeR, armL, armR, legL, legR, hitbox);
+    g.userData.parts = { head, torso, armL, armR, legL, legR, hitbox };
     return g;
   }
 
@@ -577,7 +585,10 @@
   function startWave(n) {
     stats.wave = n;
     remainingToSpawn = 4 + n * 2;
-    spawnTimer = 0.15;
+    spawnZombie(-1);
+    spawnZombie(1);
+    remainingToSpawn -= 2;
+    spawnTimer = 0.8;
     waveSpawning = true;
     betweenWaves = 0;
     showBanner("Wave " + n, n === 1 ? "They're coming" : "More from the tunnels");
@@ -709,10 +720,12 @@
     let hitZ = null, head = false, dist = 1e9;
     for (const z of zombies) {
       if (z.dead) continue;
-      const h = ray.intersectObject(z.mesh.userData.parts.head, false);
-      const b = ray.intersectObject(z.mesh.userData.parts.torso, false);
-      if (h[0] && h[0].distance < dist) { hitZ = z; head = true; dist = h[0].distance; }
-      else if (b[0] && b[0].distance < dist) { hitZ = z; head = false; dist = b[0].distance; }
+      const hits = ray.intersectObject(z.mesh, true);
+      if (hits[0] && hits[0].distance < dist) {
+        hitZ = z;
+        dist = hits[0].distance;
+        head = hits[0].object === z.mesh.userData.parts.head;
+      }
     }
     let end = origin.clone().add(dir.clone().multiplyScalar(42));
     if (hitZ) {
@@ -975,20 +988,20 @@
 
   function init() {
     scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x07080a);
-    scene.fog = new THREE.Fog(0x07080a, 18, 62);
+    scene.background = new THREE.Color(0x0c0e12);
+    scene.fog = new THREE.Fog(0x0c0e12, 22, 78);
     camera = new THREE.PerspectiveCamera(72, innerWidth / innerHeight, 0.08, 120);
     renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setSize(innerWidth, innerHeight);
     renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.05;
+    renderer.toneMappingExposure = 1.25;
     document.body.prepend(renderer.domElement);
 
-    ambient = new THREE.AmbientLight(0x6a6e78, 0.12);
-    hemi = new THREE.HemisphereLight(0xb8c4d4, 0x1a1612, 0.14);
-    fill = new THREE.DirectionalLight(0xffe6b0, 0.22);
+    ambient = new THREE.AmbientLight(0x8a909c, 0.2);
+    hemi = new THREE.HemisphereLight(0xc8d0dc, 0x2a241c, 0.22);
+    fill = new THREE.DirectionalLight(0xffe6b0, 0.38);
     fill.position.set(-4, 6, 8);
     scene.add(ambient, hemi, fill);
 
