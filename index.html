@@ -1,801 +1,1058 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>🔍 Shadows of Deceit</title>
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Special+Elite&family=Crimson+Text:ital@0;1&display=swap');
-        
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        
-        body {
-            font-family: 'Crimson Text', Georgia, serif;
-            background: #0a0a0a;
-            color: #c9b99a;
-            min-height: 100vh;
-            overflow-x: hidden;
-        }
-        
-        /* Rain effect */
-        .rain {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-            background: linear-gradient(to bottom, 
-                transparent 0%, 
-                rgba(0,0,0,0.3) 100%);
-            z-index: 1000;
-            opacity: 0.3;
-        }
-        
-        .container {
-            max-width: 800px;
-            margin: 0 auto;
-            padding: 40px 20px;
-            position: relative;
-            z-index: 1;
-        }
-        
-        /* Title Screen */
-        .title-screen {
-            text-align: center;
-            padding: 100px 20px;
-            animation: fadeIn 2s;
-        }
-        
-        .title-screen h1 {
-            font-family: 'Special Elite', monospace;
-            font-size: 3rem;
-            color: #d4a857;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
-            margin-bottom: 20px;
-            letter-spacing: 4px;
-        }
-        
-        .title-screen .subtitle {
-            font-style: italic;
-            font-size: 1.3rem;
-            color: #888;
-            margin-bottom: 60px;
-        }
-        
-        .start-btn {
-            font-family: 'Special Elite', monospace;
-            padding: 15px 40px;
-            font-size: 1.2rem;
-            background: transparent;
-            border: 2px solid #d4a857;
-            color: #d4a857;
-            cursor: pointer;
-            transition: all 0.3s;
-            letter-spacing: 2px;
-        }
-        
-        .start-btn:hover {
-            background: #d4a857;
-            color: #0a0a0a;
-        }
-        
-        /* Game Screen */
-        .game-screen {
-            display: none;
-        }
-        
-        .location-header {
-            font-family: 'Special Elite', monospace;
-            font-size: 0.9rem;
-            color: #666;
-            text-transform: uppercase;
-            letter-spacing: 3px;
-            margin-bottom: 10px;
-        }
-        
-        .scene-title {
-            font-family: 'Special Elite', monospace;
-            font-size: 1.8rem;
-            color: #d4a857;
-            margin-bottom: 30px;
-            padding-bottom: 15px;
-            border-bottom: 1px solid #333;
-        }
-        
-        .scene-description {
-            font-size: 1.15rem;
-            line-height: 1.9;
-            margin-bottom: 30px;
-            color: #b8a888;
-        }
-        
-        .scene-description em {
-            color: #d4a857;
-            font-style: italic;
-        }
-        
-        /* Audio indicator */
-        .audio-indicator {
-            position: fixed;
-            top: 20px;
-            right: 20px;
-            font-family: 'Special Elite', monospace;
-            font-size: 0.8rem;
-            color: #555;
-            cursor: pointer;
-            z-index: 100;
-        }
-        
-        .audio-indicator:hover {
-            color: #d4a857;
-        }
-        
-        /* Ambient text */
-        .ambient-text {
-            font-style: italic;
-            color: #666;
-            font-size: 0.95rem;
-            padding: 15px 20px;
-            background: rgba(255,255,255,0.02);
-            border-left: 2px solid #333;
-            margin-bottom: 30px;
-        }
-        
-        /* Actions */
-        .actions {
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-            margin-bottom: 30px;
-        }
-        
-        .action-btn {
-            font-family: 'Crimson Text', Georgia, serif;
-            padding: 15px 20px;
-            font-size: 1.05rem;
-            background: rgba(255,255,255,0.03);
-            border: 1px solid #333;
-            color: #c9b99a;
-            cursor: pointer;
-            text-align: left;
-            transition: all 0.2s;
-        }
-        
-        .action-btn:hover {
-            background: rgba(212,168,87,0.1);
-            border-color: #d4a857;
-            padding-left: 30px;
-        }
-        
-        .action-btn .action-key {
-            color: #d4a857;
-            font-family: 'Special Elite', monospace;
-            margin-right: 10px;
-        }
-        
-        /* Dialogue */
-        .dialogue-box {
-            background: rgba(0,0,0,0.5);
-            border: 1px solid #444;
-            padding: 25px;
-            margin-bottom: 20px;
-            display: none;
-        }
-        
-        .dialogue-speaker {
-            font-family: 'Special Elite', monospace;
-            color: #d4a857;
-            font-size: 0.9rem;
-            margin-bottom: 10px;
-            text-transform: uppercase;
-            letter-spacing: 2px;
-        }
-        
-        .dialogue-text {
-            font-size: 1.1rem;
-            line-height: 1.8;
-            font-style: italic;
-        }
-        
-        /* Evidence Panel */
-        .evidence-panel {
-            position: fixed;
-            top: 0;
-            right: -350px;
-            width: 350px;
-            height: 100vh;
-            background: #111;
-            border-left: 1px solid #333;
-            padding: 30px 20px;
-            transition: right 0.3s;
-            z-index: 500;
-            overflow-y: auto;
-        }
-        
-        .evidence-panel.open {
-            right: 0;
-        }
-        
-        .evidence-panel h3 {
-            font-family: 'Special Elite', monospace;
-            color: #d4a857;
-            font-size: 1rem;
-            margin-bottom: 20px;
-            letter-spacing: 2px;
-        }
-        
-        .evidence-item {
-            padding: 12px;
-            background: rgba(255,255,255,0.03);
-            border: 1px solid #222;
-            margin-bottom: 10px;
-            font-size: 0.9rem;
-        }
-        
-        .evidence-item .evidence-type {
-            font-family: 'Special Elite', monospace;
-            font-size: 0.7rem;
-            color: #666;
-            text-transform: uppercase;
-        }
-        
-        .evidence-toggle {
-            position: fixed;
-            top: 50%;
-            right: 20px;
-            transform: translateY(-50%);
-            font-family: 'Special Elite', monospace;
-            font-size: 0.8rem;
-            color: #666;
-            cursor: pointer;
-            writing-mode: vertical-rl;
-            letter-spacing: 2px;
-            z-index: 100;
-            transition: all 0.3s;
-        }
-        
-        .evidence-toggle:hover {
-            color: #d4a857;
-        }
-        
-        /* Typewriter effect */
-        .typewriter {
-            overflow: hidden;
-            border-right: 2px solid #d4a857;
-            white-space: nowrap;
-            animation: typing 3s steps(40, end), blink 0.75s step-end infinite;
-        }
-        
-        @keyframes typing {
-            from { width: 0 }
-            to { width: 100% }
-        }
-        
-        @keyframes blink {
-            from, to { border-color: transparent }
-            50% { border-color: #d4a857 }
-        }
-        
-        @keyframes fadeIn {
-            from { opacity: 0; }
-            to { opacity: 1; }
-        }
-        
-        .fade-in {
-            animation: fadeIn 0.8s;
-        }
-        
-        /* Notification */
-        .notification {
-            position: fixed;
-            bottom: 30px;
-            left: 50%;
-            transform: translateX(-50%);
-            background: rgba(212,168,87,0.9);
-            color: #0a0a0a;
-            padding: 12px 25px;
-            font-family: 'Special Elite', monospace;
-            font-size: 0.9rem;
-            opacity: 0;
-            transition: opacity 0.3s;
-            z-index: 1000;
-        }
-        
-        .notification.show {
-            opacity: 1;
-        }
-        
-        /* Responsive */
-        @media (max-width: 600px) {
-            .title-screen h1 {
-                font-size: 2rem;
-            }
-            .scene-title {
-                font-size: 1.4rem;
-            }
-            .evidence-panel {
-                width: 100%;
-                right: -100%;
-            }
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Night Line — Subway Zombie FPS</title>
+  <style>
+    :root {
+      --amber: #e8b86d;
+      --blood: #c23b3b;
+      --panel: rgba(8, 10, 12, 0.86);
+      --line: rgba(232, 184, 109, 0.35);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: #050607;
+      font-family: "Segoe UI", "IBM Plex Sans", system-ui, sans-serif;
+      color: #efe6d6;
+      user-select: none;
+    }
+    canvas { display: block; width: 100%; height: 100%; }
+    #hud, #start, #revive, #dead, #paused {
+      position: fixed; inset: 0; pointer-events: none;
+    }
+    #hud { z-index: 4; }
+    #start, #revive, #dead, #paused { z-index: 8; pointer-events: auto; }
+
+    .crosshair {
+      position: absolute; left: 50%; top: 50%;
+      width: 18px; height: 18px; margin: -9px 0 0 -9px;
+    }
+    .crosshair::before, .crosshair::after {
+      content: ""; position: absolute; background: rgba(255,255,255,0.85);
+      box-shadow: 0 0 6px #000;
+    }
+    .crosshair::before { left: 8px; top: 0; width: 2px; height: 18px; }
+    .crosshair::after { left: 0; top: 8px; width: 18px; height: 2px; }
+    .hitmark {
+      position: absolute; left: 50%; top: 50%;
+      width: 22px; height: 22px; margin: -11px 0 0 -11px;
+      border: 2px solid #fff; opacity: 0; transform: scale(0.6);
+      transition: opacity 80ms linear;
+    }
+    .hitmark.on { opacity: 1; }
+
+    .topbar, .bottombar {
+      position: absolute; left: 24px; right: 24px;
+      display: flex; justify-content: space-between; align-items: flex-end;
+      gap: 20px;
+    }
+    .topbar { top: 18px; align-items: flex-start; }
+    .bottombar { bottom: 20px; }
+    .stat {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      padding: 10px 14px;
+      min-width: 110px;
+      letter-spacing: 0.08em;
+    }
+    .stat b { display: block; font-size: 22px; color: var(--amber); }
+    .stat span { font-size: 10px; text-transform: uppercase; color: #9a8f7c; }
+    .health-wrap { min-width: 240px; }
+    .health-bar {
+      margin-top: 8px; height: 10px; background: #1a1412; overflow: hidden;
+    }
+    .health-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #8b1e1e, #e24b4b); }
+    .ammo b { font-size: 28px; }
+    .ammo em { font-style: normal; color: #c9b89a; font-size: 16px; }
+
+    .light-ctrl {
+      background: var(--panel); border: 1px solid var(--line); padding: 10px 14px;
+      pointer-events: auto; min-width: 180px;
+    }
+    .light-ctrl label {
+      display: flex; justify-content: space-between;
+      font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: #9a8f7c;
+    }
+    .light-ctrl input { width: 100%; margin-top: 8px; accent-color: var(--amber); }
+
+    .banner {
+      position: absolute; left: 50%; top: 18%;
+      transform: translateX(-50%);
+      text-align: center; letter-spacing: 0.28em;
+      text-transform: uppercase; opacity: 0;
+      transition: opacity 200ms ease;
+      text-shadow: 0 2px 16px #000;
+    }
+    .banner.show { opacity: 1; }
+    .banner h2 { font-size: 28px; color: var(--amber); font-weight: 600; }
+    .banner p { margin-top: 6px; font-size: 13px; color: #c9b89a; }
+
+    .vignette {
+      position: absolute; inset: 0;
+      box-shadow: inset 0 0 120px rgba(80, 0, 0, 0);
+      pointer-events: none;
+      transition: box-shadow 80ms linear;
+    }
+    .reload-hint {
+      position: absolute; left: 50%; bottom: 96px; transform: translateX(-50%);
+      letter-spacing: 0.2em; font-size: 12px; color: var(--amber);
+      opacity: 0; text-transform: uppercase;
+    }
+    .reload-hint.show { opacity: 1; }
+
+    .overlay {
+      display: flex; align-items: center; justify-content: center;
+      background: radial-gradient(ellipse at center, rgba(8,9,11,0.72), rgba(4,5,6,0.94));
+    }
+    .card {
+      width: min(560px, 92vw);
+      background: rgba(10, 11, 13, 0.92);
+      border: 1px solid var(--line);
+      padding: 36px 34px 30px;
+      box-shadow: 0 24px 80px rgba(0,0,0,0.55);
+    }
+    .kicker { font-size: 11px; letter-spacing: 0.32em; text-transform: uppercase; color: var(--amber); }
+    h1 { font-size: clamp(28px, 5vw, 44px); margin: 8px 0 6px; font-weight: 650; }
+    .sub { color: #b9ad97; margin-bottom: 22px; line-height: 1.45; }
+    .keys { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 18px; margin: 18px 0 26px; font-size: 13px; color: #d8ccb6; }
+    .keys b { color: var(--amber); margin-right: 8px; font-family: ui-monospace, monospace; }
+    button.cta {
+      pointer-events: auto; cursor: pointer;
+      background: var(--amber); color: #1a1208; border: 0;
+      padding: 14px 22px; font-weight: 700; letter-spacing: 0.14em;
+      text-transform: uppercase; width: 100%;
+    }
+    button.cta:hover { filter: brightness(1.08); }
+    .hidden { display: none !important; }
+
+    .q-title { color: var(--amber); letter-spacing: 0.16em; text-transform: uppercase; font-size: 12px; }
+    .stem { margin: 14px 0 18px; font-size: 18px; line-height: 1.4; }
+    .choices { display: grid; gap: 8px; }
+    .choices button {
+      pointer-events: auto; cursor: pointer; text-align: left;
+      background: #14171b; color: #efe6d6; border: 1px solid #3a3530;
+      padding: 12px 14px; font-size: 15px;
+    }
+    .choices button:hover { border-color: var(--amber); background: #1c2026; }
+    .choices b { color: var(--amber); margin-right: 8px; }
+    .note { margin-top: 16px; font-size: 12px; color: #8d8374; }
+
+    .dead-card { text-align: center; }
+    .dead-card h1 { color: #e24b4b; }
+    .dead-stats { display: flex; justify-content: center; gap: 28px; margin: 18px 0 26px; color: #c9b89a; }
+    .dead-stats b { display: block; color: var(--amber); font-size: 22px; }
+
+    #dmgFlash {
+      position: fixed; inset: 0; background: rgba(140, 12, 12, 0.28);
+      opacity: 0; pointer-events: none; z-index: 5;
+    }
+  </style>
 </head>
 <body>
-    <div class="rain" id="rain"></div>
-    
-    <div class="audio-indicator" id="audioToggle">🔇 SOUND OFF</div>
-    <div class="evidence-toggle" id="evidenceToggle">📁 EVIDENCE</div>
-    
-    <div class="evidence-panel" id="evidencePanel">
-        <h3>📁 Case File</h3>
-        <div id="evidenceList">
-            <p style="color:#555; font-style:italic;">No evidence collected yet.</p>
-        </div>
+  <div id="dmgFlash"></div>
+  <div id="hud" class="hidden">
+    <div class="vignette" id="vignette"></div>
+    <div class="crosshair"></div>
+    <div class="hitmark" id="hitmark"></div>
+    <div class="topbar">
+      <div class="stat"><span>Score</span><b id="scoreVal">0</b></div>
+      <div class="stat"><span>Wave</span><b id="waveVal">1</b></div>
+      <div class="stat"><span>Kills</span><b id="killVal">0</b></div>
+      <div class="light-ctrl">
+        <label>Lighting <b id="lightPct">65%</b></label>
+        <input id="brightness" type="range" min="15" max="140" value="65" />
+      </div>
     </div>
-    
-    <div class="container">
-        <!-- Title Screen -->
-        <div class="title-screen" id="titleScreen">
-            <h1>SHADOWS OF DECEIT</h1>
-            <p class="subtitle">A noir detective mystery</p>
-            <button class="start-btn" onclick="startGame()">BEGIN INVESTIGATION</button>
-            <p style="margin-top:40px; font-size:0.9rem; color:#444;">
-                🎧 Best experienced with headphones
-            </p>
-        </div>
-        
-        <!-- Game Screen -->
-        <div class="game-screen" id="gameScreen">
-            <div class="location-header" id="locationHeader">Location</div>
-            <h2 class="scene-title" id="sceneTitle">Scene Title</h2>
-            
-            <div class="ambient-text" id="ambientText"></div>
-            
-            <div class="scene-description" id="sceneDescription"></div>
-            
-            <div class="dialogue-box" id="dialogueBox">
-                <div class="dialogue-speaker" id="dialogueSpeaker"></div>
-                <div class="dialogue-text" id="dialogueText"></div>
-            </div>
-            
-            <div class="actions" id="actions"></div>
-        </div>
+    <div class="banner" id="banner"><h2>Wave 1</h2><p>They're coming</p></div>
+    <div class="reload-hint" id="reloadHint">Press R to reload</div>
+    <div class="bottombar">
+      <div class="stat health-wrap">
+        <span>Health</span><b id="hpVal">100</b>
+        <div class="health-bar"><div class="health-fill" id="hpFill"></div></div>
+      </div>
+      <div class="stat ammo"><span>Ammo</span><b><span id="magVal">12</span><em> / <span id="reserveVal">60</span></em></b></div>
     </div>
-    
-    <div class="notification" id="notification"></div>
-    
-    <script>
-        // Game State
-        const gameState = {
-            currentScene: 'intro',
-            evidence: [],
-            talked: [],
-            examined: [],
-            audioEnabled: false
-        };
-        
-        // Audio Context
-        let audioCtx = null;
-        let ambientNodes = [];
-        
-        // Scenes
-        const scenes = {
-            intro: {
-                location: "Your Office",
-                title: "A Rainy Tuesday Night",
-                ambient: "Rain patters against the window. The neon sign across the street flickers: 'LOANS'. Your phone hasn't rung in three days.",
-                description: `The office smells of stale coffee and regret. You're nursing a glass of bourbon—the cheap stuff—when the door creaks open.
+  </div>
 
-She walks in like trouble wrapped in a red dress. <em>Mrs. Victoria Crane.</em> Old money. The kind that comes with secrets.
+  <div id="start" class="overlay">
+    <div class="card">
+      <div class="kicker">Night Line · Platform 9</div>
+      <h1>Something's down here</h1>
+      <p class="sub">A playable subway zombie FPS. Hold the platform. Survive the waves.</p>
+      <div class="keys">
+        <div><b>WASD</b> Move</div>
+        <div><b>MOUSE</b> Look</div>
+        <div><b>L-CLICK</b> Shoot</div>
+        <div><b>R</b> Reload</div>
+        <div><b>SHIFT</b> Sprint</div>
+        <div><b>ESC</b> Release mouse</div>
+      </div>
+      <button class="cta" id="enterBtn">Enter Station</button>
+    </div>
+  </div>
 
-"Detective," she says, voice like honey over broken glass. "My husband is dead. The police say suicide. I say murder."
+  <div id="paused" class="overlay hidden">
+    <div class="card">
+      <div class="kicker">Paused</div>
+      <h1>Click to look</h1>
+      <p class="sub">Pointer lock released. Click the station to keep fighting.</p>
+      <button class="cta" id="resumeBtn">Resume</button>
+    </div>
+  </div>
 
-She slides a photograph across your desk. A man in his fifties. Distinguished. Dead.
+  <div id="revive" class="overlay hidden">
+    <div class="card">
+      <div class="q-title" id="reviveTitle">CAET revive (placeholder)</div>
+      <p class="stem" id="reviveStem"></p>
+      <div class="choices" id="reviveChoices"></div>
+      <p class="note">One revive question. Correct answer stands you back up. Wrong answer stays dead.</p>
+    </div>
+  </div>
 
-"Find the truth. Money is no object."`,
-                audioType: 'office',
-                actions: [
-                    { key: 'A', text: 'Take the case', next: 'cafe' },
-                    { key: 'B', text: 'Ask about the husband', dialogue: { speaker: 'Mrs. Crane', text: '"Richard was a banker. Powerful. He had enemies, but he also had everything to live for. We were planning a trip to Paris next month. He wouldn\'t... he couldn\'t have done this to himself."' } },
-                    { key: 'C', text: 'Ask about the police investigation', dialogue: { speaker: 'Mrs. Crane', text: '"Detective Morrison. He closed the case in two days. TWO DAYS. Said Richard shot himself in his study. But the gun was in his right hand, Detective. My husband was left-handed."' }, evidence: { type: 'Testimony', text: 'Richard Crane was left-handed, but gun found in right hand' } }
-                ]
-            },
-            
-            cafe: {
-                location: "Rosie's Diner",
-                title: "The Last Place He Was Seen",
-                ambient: "Coffee cups clink. A radio croons Sinatra. Somewhere, a waitress laughs. The smell of bacon grease hangs heavy.",
-                description: `The diner is all chrome and vinyl, stuck in a decade that forgot to end. According to Mrs. Crane, her husband met someone here the night he died.
+  <div id="dead" class="overlay hidden">
+    <div class="card dead-card">
+      <div class="kicker">Game over</div>
+      <h1>You died</h1>
+      <p class="sub">The tunnels take another.</p>
+      <div class="dead-stats">
+        <div><b id="endScore">0</b>Score</div>
+        <div><b id="endKills">0</b>Kills</div>
+        <div><b id="endWave">1</b>Wave</div>
+      </div>
+      <button class="cta" id="restartBtn">Try Again</button>
+    </div>
+  </div>
 
-You slide into a booth with cracked leather seats. A waitress with tired eyes approaches—<em>Rosie</em> herself, by the looks of the name tag.
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+  <script>
+  // =============================================================================
+  // CAET_REVIVE — Tess: swap the real item here.
+  // One death overlay. Not a 6-question lesson gate. Dummy text only.
+  // =============================================================================
+  const CAET_REVIVE = {
+    title: "CAET revive (placeholder)",
+    stem: "[Tess files the real item here]",
+    choices: [
+      { id: "A", text: "[Choice A — placeholder]" },
+      { id: "B", text: "[Choice B — placeholder]" },
+      { id: "C", text: "[Choice C — placeholder]" },
+      { id: "D", text: "[Choice D — placeholder]" }
+    ],
+    // Dummy key so the revive path can be playtested. Tess: set to the real key later.
+    correctChoiceId: "A"
+  };
 
-The cook behind the counter eyes you. So does a nervous man in the corner booth, hiding behind a newspaper he hasn't turned in ten minutes.`,
-                audioType: 'cafe',
-                actions: [
-                    { key: 'A', text: 'Talk to Rosie the waitress', next: 'rosie_talk' },
-                    { key: 'B', text: 'Approach the nervous man', next: 'nervous_man' },
-                    { key: 'C', text: 'Examine the guest book by the register', action: 'examine_guestbook' },
-                    { key: 'D', text: 'Go to Crane\'s study (crime scene)', next: 'study', condition: () => gameState.evidence.length >= 2 }
-                ]
-            },
-            
-            rosie_talk: {
-                location: "Rosie's Diner",
-                title: "Rosie",
-                ambient: "The coffee machine hisses. Plates clatter in the kitchen.",
-                description: `Rosie sets down a cup of coffee you didn't order. Black. No sugar. She knows the type.
+  const MAG_SIZE = 12;
+  const START_RESERVE = 60;
+  const WALK = 6.1;
+  const SPRINT = 10.2;
+  const ZOMBIE_HP = 48;
+  const BODY_DMG = 26;
+  const HEAD_DMG = 52;
 
-"You're asking about the banker," she says. Not a question. "Came in here Tuesday night. Sat right where you're sitting."`,
-                audioType: 'cafe',
-                actions: [
-                    { key: 'A', text: '"Who was he meeting?"', dialogue: { speaker: 'Rosie', text: '"Young guy. Nervous. They argued—quiet-like, but I could tell. The banker looked scared. SCARED. I been doing this thirty years. I know scared when I see it."' }, evidence: { type: 'Testimony', text: 'Crane met a nervous young man at the diner. They argued. Crane looked scared.' } },
-                    { key: 'B', text: '"What time did they leave?"', dialogue: { speaker: 'Rosie', text: '"Crane left first. Around 9. The young guy stayed, watched him go, then followed maybe five minutes later. Left a twenty on a two-dollar coffee. Guilty money, if you ask me."' }, evidence: { type: 'Testimony', text: 'Young man followed Crane out of the diner at approximately 9:05 PM' } },
-                    { key: 'C', text: '"Did you tell the police?"', dialogue: { speaker: 'Rosie', text: '"*laughs bitterly* Police? Detective Morrison came in, asked if I saw anything unusual. I told him about the young man. He wrote nothing down. NOTHING. Just ordered pie and left."' }, evidence: { type: 'Testimony', text: 'Detective Morrison ignored witness testimony about the mysterious young man' } },
-                    { key: 'D', text: 'Return to the diner', next: 'cafe' }
-                ]
-            },
-            
-            nervous_man: {
-                location: "Rosie's Diner",
-                title: "The Man in the Corner",
-                ambient: "His coffee has gone cold. He hasn't touched it.",
-                description: `As you approach, he flinches. Up close, you can see the sweat on his brow, the way his hands tremble.
+  let renderer, scene, camera, clock;
+  let state = "menu"; // menu | playing | paused | revive | dead
+  let yaw = 0, pitch = 0;
+  const keys = Object.create(null);
+  const player = { x: 0, z: 10, hp: 100, invuln: 0, usedRevive: false };
+  const gun = { mag: MAG_SIZE, reserve: START_RESERVE, reloading: false, reloadT: 0, cooldown: 0, recoil: 0 };
+  const stats = { score: 0, kills: 0, wave: 1 };
+  let brightness = 0.65;
+  let zombies = [];
+  let waveSpawning = false;
+  let remainingToSpawn = 0;
+  let spawnTimer = 0;
+  let betweenWaves = 0;
+  let worldMeshes = [];
+  let pillars = [];
+  const tracers = [];
+  const decals = [];
+  let weaponGroup, muzzle, flashMesh, flashLight;
+  let ambient, hemi, fill, platformLights = [];
+  let audioCtx = null;
+  let ambienceGain = null;
 
-"I don't know anything," he says before you even speak. "I wasn't here Tuesday. I don't know any banker."
+  const $ = (id) => document.getElementById(id);
 
-He's lying. Badly.`,
-                audioType: 'cafe',
-                actions: [
-                    { key: 'A', text: '"I didn\'t mention Tuesday."', dialogue: { speaker: 'Nervous Man', text: '"I... that\'s not... look, you don\'t understand. They\'ll kill me too if I talk. Just like they killed him."' }, evidence: { type: 'Testimony', text: 'Nervous man admits: "They\'ll kill me too if I talk. Just like they killed him."' } },
-                    { key: 'B', text: '"Who are you?"', dialogue: { speaker: 'Nervous Man', text: '"Tommy. Tommy Crane." He winces. "Yeah. Richard was my father. My REAL father. Not that he ever acknowledged me. Not until he wanted to make things right. And look where that got him."' }, evidence: { type: 'Identity', text: 'Tommy Crane - Richard Crane\'s illegitimate son' } },
-                    { key: 'C', text: 'Show him the photograph', dialogue: { speaker: 'Tommy', text: '"*his eyes fill with tears* He was going to change his will. Leave me something. Finally admit I existed. Someone didn\'t want that to happen. Someone with a lot to lose."' }, evidence: { type: 'Motive', text: 'Richard Crane was planning to change his will to include his illegitimate son Tommy' } },
-                    { key: 'D', text: 'Return to the diner', next: 'cafe' }
-                ]
-            },
-            
-            study: {
-                location: "Crane Estate",
-                title: "The Study",
-                ambient: "A grandfather clock ticks. The room smells of old books and something metallic.",
-                description: `The crime scene tape has been removed, but the chalk outline remains. Richard Crane died in his leather chair, facing the window.
+  function makeTex(draw, w, h) {
+    const c = document.createElement("canvas");
+    c.width = w; c.height = h;
+    draw(c.getContext("2d"), w, h);
+    const t = new THREE.CanvasTexture(c);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = 8;
+    return t;
+  }
 
-The police report says suicide. One shot. The gun—a .38 revolver—was found in his right hand.
-
-But Mrs. Crane said he was left-handed.
-
-A desk. A bookshelf. A window overlooking the garden. The answers are here. You just have to find them.`,
-                audioType: 'study',
-                actions: [
-                    { key: 'A', text: 'Examine the desk', action: 'examine_desk' },
-                    { key: 'B', text: 'Check the window', action: 'examine_window' },
-                    { key: 'C', text: 'Look at the bookshelf', action: 'examine_bookshelf' },
-                    { key: 'D', text: 'Confront the killer (need all evidence)', next: 'finale', condition: () => gameState.evidence.length >= 6 }
-                ]
-            },
-            
-            finale: {
-                location: "Crane Estate",
-                title: "The Truth",
-                ambient: "Your heart pounds. This is it.",
-                description: `You've pieced it together. Richard Crane wasn't killed by his illegitimate son. He was killed by someone who stood to lose everything if that will was changed.
-
-You make a call. One hour later, you're face to face with the killer.
-
-<em>Detective Morrison.</em>
-
-He's been on the Crane family payroll for years. When Richard decided to acknowledge Tommy—to change the will—Morrison's benefactors got nervous. A banker with a conscience is a dangerous thing.
-
-"You can't prove anything," Morrison sneers.
-
-But you can. The window latch. The angle of entry. The witnesses he ignored. Tommy's testimony. It all points to one truth:
-
-<em>Richard Crane was murdered. And you just solved the case.</em>`,
-                audioType: 'office',
-                actions: [
-                    { key: 'A', text: 'THE END - Play Again', next: 'restart' }
-                ]
-            }
-        };
-        
-        // Special actions
-        const specialActions = {
-            examine_guestbook: () => {
-                if (!gameState.examined.includes('guestbook')) {
-                    gameState.examined.push('guestbook');
-                    addEvidence('Physical', 'Guest book shows R. Crane signed in at 8:15 PM Tuesday');
-                    showDialogue('You', 'The guest book. Old-fashioned. Richard Crane\'s signature, clear as day. 8:15 PM. The last thing he ever signed.');
-                } else {
-                    showDialogue('You', 'I\'ve already checked the guest book.');
-                }
-            },
-            examine_desk: () => {
-                if (!gameState.examined.includes('desk')) {
-                    gameState.examined.push('desk');
-                    addEvidence('Physical', 'Unsigned document: Last Will and Testament, revised to include Thomas Crane');
-                    showDialogue('You', 'A document, half-hidden under papers. A will. Unsigned. It names Thomas Crane as beneficiary. Someone didn\'t want this signed.');
-                } else {
-                    showDialogue('You', 'The desk has given up its secrets.');
-                }
-            },
-            examine_window: () => {
-                if (!gameState.examined.includes('window')) {
-                    gameState.examined.push('window');
-                    addEvidence('Physical', 'Window latch broken from outside. Signs of forced entry.');
-                    showDialogue('You', 'The latch is broken. Not from inside—from out. Someone came through this window. The "suicide" theory just fell apart.');
-                } else {
-                    showDialogue('You', 'The window told its story.');
-                }
-            },
-            examine_bookshelf: () => {
-                if (!gameState.examined.includes('bookshelf')) {
-                    gameState.examined.push('bookshelf');
-                    addEvidence('Physical', 'Hidden safe behind books. Empty. Recently accessed.');
-                    showDialogue('You', 'A safe, hidden behind a false row of books. Empty now, but dust patterns show it held something until very recently. What secrets did Richard Crane keep here?');
-                } else {
-                    showDialogue('You', 'Just books and memories now.');
-                }
-            }
-        };
-        
-        // Audio functions
-        function initAudio() {
-            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  function tileTex() {
+    return makeTex((g, w, h) => {
+      g.fillStyle = "#6d675b";
+      g.fillRect(0, 0, w, h);
+      for (let y = 0; y < 8; y++) {
+        for (let x = 0; x < 8; x++) {
+          const n = (x * 17 + y * 31) % 18;
+          g.fillStyle = `rgb(${108 + n},${100 + n * 0.6},${86 + n * 0.4})`;
+          g.fillRect(x * 64 + 3, y * 64 + 3, 58, 58);
+          g.fillStyle = "rgba(255,255,255,0.04)";
+          g.fillRect(x * 64 + 6, y * 64 + 6, 22, 8);
         }
-        
-        function playAmbience(type) {
-            if (!gameState.audioEnabled || !audioCtx) return;
-            
-            stopAmbience();
-            
-            switch(type) {
-                case 'office':
-                    createRainSound();
-                    break;
-                case 'cafe':
-                    createCafeSound();
-                    break;
-                case 'study':
-                    createStudySound();
-                    break;
-            }
-        }
-        
-        function createRainSound() {
-            const bufferSize = 2 * audioCtx.sampleRate;
-            const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
-            const output = noiseBuffer.getChannelData(0);
-            
-            for (let i = 0; i < bufferSize; i++) {
-                output[i] = Math.random() * 2 - 1;
-            }
-            
-            const whiteNoise = audioCtx.createBufferSource();
-            whiteNoise.buffer = noiseBuffer;
-            whiteNoise.loop = true;
-            
-            const filter = audioCtx.createBiquadFilter();
-            filter.type = 'lowpass';
-            filter.frequency.value = 400;
-            
-            const gain = audioCtx.createGain();
-            gain.gain.value = 0.1;
-            
-            whiteNoise.connect(filter);
-            filter.connect(gain);
-            gain.connect(audioCtx.destination);
-            
-            whiteNoise.start();
-            ambientNodes.push(whiteNoise);
-        }
-        
-        function createCafeSound() {
-            // Low murmur
-            const bufferSize = 2 * audioCtx.sampleRate;
-            const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
-            const output = noiseBuffer.getChannelData(0);
-            
-            for (let i = 0; i < bufferSize; i++) {
-                output[i] = Math.random() * 2 - 1;
-            }
-            
-            const noise = audioCtx.createBufferSource();
-            noise.buffer = noiseBuffer;
-            noise.loop = true;
-            
-            const filter = audioCtx.createBiquadFilter();
-            filter.type = 'bandpass';
-            filter.frequency.value = 300;
-            filter.Q.value = 0.5;
-            
-            const gain = audioCtx.createGain();
-            gain.gain.value = 0.08;
-            
-            noise.connect(filter);
-            filter.connect(gain);
-            gain.connect(audioCtx.destination);
-            
-            noise.start();
-            ambientNodes.push(noise);
-        }
-        
-        function createStudySound() {
-            // Tick tock
-            const tick = () => {
-                if (!gameState.audioEnabled) return;
-                
-                const osc = audioCtx.createOscillator();
-                const gain = audioCtx.createGain();
-                
-                osc.frequency.value = 800;
-                gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
-                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
-                
-                osc.connect(gain);
-                gain.connect(audioCtx.destination);
-                
-                osc.start();
-                osc.stop(audioCtx.currentTime + 0.1);
-            };
-            
-            tick();
-            const interval = setInterval(tick, 1000);
-            ambientNodes.push({ stop: () => clearInterval(interval) });
-        }
-        
-        function stopAmbience() {
-            ambientNodes.forEach(node => {
-                try {
-                    node.stop();
-                } catch(e) {
-                    // Interval-based nodes have custom stop
-                    if (node.stop) node.stop();
-                }
-            });
-            ambientNodes = [];
-        }
-        
-        // Game functions
-        function startGame() {
-            document.getElementById('titleScreen').style.display = 'none';
-            document.getElementById('gameScreen').style.display = 'block';
-            loadScene('intro');
-        }
-        
-        function loadScene(sceneId) {
-            if (sceneId === 'restart') {
-                location.reload();
-                return;
-            }
-            
-            const scene = scenes[sceneId];
-            if (!scene) return;
-            
-            gameState.currentScene = sceneId;
-            
-            document.getElementById('locationHeader').textContent = scene.location;
-            document.getElementById('sceneTitle').textContent = scene.title;
-            document.getElementById('ambientText').textContent = scene.ambient;
-            document.getElementById('sceneDescription').innerHTML = scene.description;
-            
-            // Hide dialogue
-            document.getElementById('dialogueBox').style.display = 'none';
-            
-            // Render actions
-            renderActions(scene.actions);
-            
-            // Play ambient audio
-            playAmbience(scene.audioType);
-            
-            // Fade in
-            document.getElementById('gameScreen').classList.remove('fade-in');
-            void document.getElementById('gameScreen').offsetWidth;
-            document.getElementById('gameScreen').classList.add('fade-in');
-        }
-        
-        function renderActions(actions) {
-            const container = document.getElementById('actions');
-            container.innerHTML = '';
-            
-            actions.forEach(action => {
-                // Check condition if exists
-                if (action.condition && !action.condition()) {
-                    return; // Skip this action
-                }
-                
-                const btn = document.createElement('button');
-                btn.className = 'action-btn';
-                btn.innerHTML = `<span class="action-key">[${action.key}]</span> ${action.text}`;
-                btn.onclick = () => handleAction(action);
-                container.appendChild(btn);
-            });
-        }
-        
-        function handleAction(action) {
-            // Add evidence if any
-            if (action.evidence) {
-                addEvidence(action.evidence.type, action.evidence.text);
-            }
-            
-            // Show dialogue if any
-            if (action.dialogue) {
-                showDialogue(action.dialogue.speaker, action.dialogue.text);
-            }
-            
-            // Execute special action if any
-            if (action.action && specialActions[action.action]) {
-                specialActions[action.action]();
-            }
-            
-            // Go to next scene if specified
-            if (action.next) {
-                setTimeout(() => loadScene(action.next), action.dialogue ? 2000 : 500);
-            }
-        }
-        
-        function showDialogue(speaker, text) {
-            const box = document.getElementById('dialogueBox');
-            document.getElementById('dialogueSpeaker').textContent = speaker;
-            document.getElementById('dialogueText').textContent = text;
-            box.style.display = 'block';
-        }
-        
-        function addEvidence(type, text) {
-            if (gameState.evidence.find(e => e.text === text)) return;
-            
-            gameState.evidence.push({ type, text });
-            updateEvidencePanel();
-            showNotification('📎 New evidence added to case file');
-        }
-        
-        function updateEvidencePanel() {
-            const container = document.getElementById('evidenceList');
-            container.innerHTML = gameState.evidence.map(e => `
-                <div class="evidence-item">
-                    <div class="evidence-type">${e.type}</div>
-                    <div>${e.text}</div>
-                </div>
-            `).join('');
-        }
-        
-        function showNotification(text) {
-            const notif = document.getElementById('notification');
-            notif.textContent = text;
-            notif.classList.add('show');
-            setTimeout(() => notif.classList.remove('show'), 2000);
-        }
-        
-        // Toggle evidence panel
-        document.getElementById('evidenceToggle').onclick = () => {
-            document.getElementById('evidencePanel').classList.toggle('open');
-        };
-        
-        // Toggle audio
-        document.getElementById('audioToggle').onclick = () => {
-            if (!audioCtx) initAudio();
-            
-            gameState.audioEnabled = !gameState.audioEnabled;
-            document.getElementById('audioToggle').textContent = gameState.audioEnabled ? '🔊 SOUND ON' : '🔇 SOUND OFF';
-            
-            if (gameState.audioEnabled) {
-                const scene = scenes[gameState.currentScene];
-                if (scene) playAmbience(scene.audioType);
-            } else {
-                stopAmbience();
-            }
-        };
-        
-        // Keyboard shortcuts
-        document.addEventListener('keydown', (e) => {
-            const key = e.key.toUpperCase();
-            const actions = document.querySelectorAll('.action-btn');
-            
-            actions.forEach(btn => {
-                if (btn.textContent.includes(`[${key}]`)) {
-                    btn.click();
-                }
-            });
+      }
+      g.fillStyle = "rgba(0,0,0,0.18)";
+      for (let i = 0; i < 80; i++) g.fillRect(Math.random() * w, Math.random() * h, 3, 2);
+    }, 512, 512);
+  }
+
+  function concreteTex() {
+    return makeTex((g, w, h) => {
+      g.fillStyle = "#3a3d42";
+      g.fillRect(0, 0, w, h);
+      for (let i = 0; i < 2200; i++) {
+        const v = 48 + Math.random() * 40;
+        g.fillStyle = `rgba(${v},${v + 2},${v + 4},${0.35 + Math.random() * 0.35})`;
+        g.fillRect(Math.random() * w, Math.random() * h, 2 + Math.random() * 4, 2);
+      }
+    }, 512, 512);
+  }
+
+  function metalTex() {
+    return makeTex((g, w, h) => {
+      const grd = g.createLinearGradient(0, 0, 0, h);
+      grd.addColorStop(0, "#2a2d32");
+      grd.addColorStop(1, "#15171a");
+      g.fillStyle = grd;
+      g.fillRect(0, 0, w, h);
+      g.fillStyle = "rgba(255,255,255,0.05)";
+      for (let y = 8; y < h; y += 18) g.fillRect(0, y, w, 1);
+    }, 256, 256);
+  }
+
+  function adTex(title, sub, bg, fg) {
+    return makeTex((g, w, h) => {
+      g.fillStyle = bg;
+      g.fillRect(0, 0, w, h);
+      g.fillStyle = "rgba(0,0,0,0.18)";
+      g.fillRect(0, h * 0.62, w, h * 0.38);
+      g.fillStyle = fg;
+      g.font = "bold 42px sans-serif";
+      g.fillText(title, 28, 90);
+      g.font = "22px sans-serif";
+      g.fillStyle = "#eee8dc";
+      g.fillText(sub, 28, 132);
+      g.strokeStyle = "rgba(255,255,255,0.15)";
+      g.strokeRect(12, 12, w - 24, h - 24);
+    }, 512, 256);
+  }
+
+  function applyBrightness() {
+    const b = brightness;
+    if (ambient) ambient.intensity = 0.18 * b;
+    if (hemi) hemi.intensity = 0.22 * b;
+    if (fill) fill.intensity = 0.35 * b;
+    platformLights.forEach((L, i) => {
+      L.intensity = (i % 7 === 3 ? 4.2 : 6.4) * b;
+    });
+    $("lightPct").textContent = Math.round(b * 100) + "%";
+  }
+
+  function addBox(geo, mat, x, y, z, sx, sy, sz, rx, ry, rz) {
+    const m = new THREE.Mesh(geo || new THREE.BoxGeometry(sx, sy, sz), mat);
+    if (geo) m.scale.set(sx, sy, sz);
+    m.position.set(x, y, z);
+    if (rx) m.rotation.x = rx;
+    if (ry) m.rotation.y = ry;
+    if (rz) m.rotation.z = rz;
+    m.castShadow = false;
+    m.receiveShadow = true;
+    scene.add(m);
+    worldMeshes.push(m);
+    return m;
+  }
+
+  function buildStation() {
+    const tiles = tileTex();
+    tiles.repeat.set(18, 40);
+    const conc = concreteTex();
+    conc.repeat.set(8, 20);
+    const metal = metalTex();
+    metal.repeat.set(2, 12);
+
+    const matTile = new THREE.MeshStandardMaterial({ map: tiles, roughness: 0.78, metalness: 0.04 });
+    const matConc = new THREE.MeshStandardMaterial({ map: conc, roughness: 0.92, metalness: 0.02, color: 0x9aa0a8 });
+    const matDark = new THREE.MeshStandardMaterial({ color: 0x1a1c20, roughness: 0.9 });
+    const matPit = new THREE.MeshStandardMaterial({ color: 0x14161a, roughness: 1 });
+    const matYellow = new THREE.MeshStandardMaterial({ color: 0xc9a227, roughness: 0.55, emissive: 0x3a2a00, emissiveIntensity: 0.2 });
+    const matRail = new THREE.MeshStandardMaterial({ color: 0x8a9098, metalness: 0.85, roughness: 0.28 });
+    const matThird = new THREE.MeshStandardMaterial({ color: 0x22252a, metalness: 0.4, roughness: 0.4 });
+    const matWood = new THREE.MeshStandardMaterial({ color: 0x5a3d24, roughness: 0.8 });
+    const matGlow = new THREE.MeshStandardMaterial({ color: 0xfff4c8, emissive: 0xffe08a, emissiveIntensity: 1.4, roughness: 0.3 });
+    const matSign = new THREE.MeshStandardMaterial({ color: 0x111318, roughness: 0.4, metalness: 0.3 });
+    const matGlass = new THREE.MeshStandardMaterial({ color: 0x88aacc, transparent: true, opacity: 0.18, roughness: 0.1, metalness: 0.6 });
+
+    // Platform + walls + ceiling
+    addBox(null, matTile, 0, 0, 0, 10.4, 0.22, 84);
+    addBox(null, matYellow, -5.05, 0.13, 0, 0.34, 0.04, 84);
+    addBox(null, matYellow, 5.05, 0.13, 0, 0.34, 0.04, 84);
+    addBox(null, matPit, -8.4, -1.25, 0, 6.2, 0.2, 88);
+    addBox(null, matPit, 8.4, -1.25, 0, 6.2, 0.2, 88);
+    addBox(null, matConc, -11.7, 2.1, 0, 0.7, 6.4, 90);
+    addBox(null, matConc, 11.7, 2.1, 0, 0.7, 6.4, 90);
+    addBox(null, matDark, 0, 5.35, 0, 24, 0.35, 90);
+
+    // Ceiling pipes + beams
+    for (let z = -38; z <= 38; z += 6) {
+      addBox(null, new THREE.MeshStandardMaterial({ color: 0x2c3036, metalness: 0.5, roughness: 0.4 }), 0, 5.05, z, 22, 0.18, 0.35);
+    }
+    addBox(null, new THREE.MeshStandardMaterial({ color: 0x4a3a28, metalness: 0.3, roughness: 0.45 }), -2.4, 4.85, 0, 0.18, 0.18, 82);
+    addBox(null, new THREE.MeshStandardMaterial({ color: 0x3a4550, metalness: 0.55, roughness: 0.35 }), 2.1, 4.7, 0, 0.22, 0.22, 82);
+
+    // Rails + sleepers
+    [-8.5, -7.4, 7.4, 8.5].forEach((x) => {
+      addBox(null, matRail, x, -1.08, 0, 0.12, 0.08, 86);
+    });
+    for (let z = -40; z <= 40; z += 1.6) {
+      addBox(null, matWood, -8.0, -1.18, z, 2.2, 0.1, 0.28);
+      addBox(null, matWood, 8.0, -1.18, z, 2.2, 0.1, 0.28);
+    }
+    addBox(null, matThird, -9.35, -0.92, 0, 0.16, 0.14, 86);
+    addBox(null, matThird, 9.35, -0.92, 0, 0.16, 0.14, 86);
+
+    // Pillars + ads
+    const ads = [
+      adTex("NIGHT LINE", "Last train never came", "#2a1a28", "#e8b86d"),
+      adTex("CITY TRANSIT", "Mind the gap. Always.", "#163040", "#9fd4e6"),
+      adTex("LOST", "Orange tabby · Platform 4", "#3a2a14", "#f0d08a"),
+      adTex("CONCERT", "Tunnel Echoes · Fri", "#1a2030", "#d0d8ff")
+    ];
+    const colGeo = new THREE.CylinderGeometry(0.42, 0.48, 5.1, 16);
+    const colMat = new THREE.MeshStandardMaterial({ map: conc, color: 0xc2c6cc, roughness: 0.86 });
+    for (let i = 0, z = -30; z <= 30; z += 12, i++) {
+      [-3.15, 3.15].forEach((x, xi) => {
+        const col = new THREE.Mesh(colGeo, colMat);
+        col.position.set(x, 2.55, z);
+        scene.add(col);
+        worldMeshes.push(col);
+        pillars.push({ x, z, r: 0.62 });
+        const ad = addBox(null, new THREE.MeshStandardMaterial({ map: ads[(i + xi) % ads.length], roughness: 0.45 }), x + (x > 0 ? 0.48 : -0.48), 2.15, z, 0.06, 1.15, 1.9);
+        ad.rotation.y = x > 0 ? 0 : Math.PI;
+      });
+    }
+
+    // Benches, bins, phones, vending, map
+    const seat = new THREE.MeshStandardMaterial({ color: 0x2a2f36, roughness: 0.5, metalness: 0.2 });
+    [-18, -6, 8, 22].forEach((z) => {
+      addBox(null, seat, -4.1, 0.38, z, 1.6, 0.12, 0.52);
+      addBox(null, seat, -4.1, 0.22, z - 0.2, 1.6, 0.32, 0.08);
+      addBox(null, new THREE.MeshStandardMaterial({ color: 0x3a4148, metalness: 0.4, roughness: 0.4 }), 4.25, 0.45, z + 1.4, 0.38, 0.7, 0.38);
+    });
+    addBox(null, new THREE.MeshStandardMaterial({ color: 0xc43b2a, roughness: 0.35, metalness: 0.25 }), 4.3, 1.15, -12, 0.7, 1.7, 0.55);
+    addBox(null, matGlass, 4.3, 1.35, -12.29, 0.62, 0.9, 0.04);
+    const map = adTex("PLATFORM 9", "Riverside  ·  Harbor  ·  Depot", "#101820", "#e8b86d");
+    addBox(null, new THREE.MeshStandardMaterial({ map: map, roughness: 0.4 }), -4.4, 2.1, 0.2, 0.08, 1.6, 2.2);
+
+    // Signs + clock
+    const makeLabel = (text, w) => makeTex((g, W, H) => {
+      g.fillStyle = "#0d1116";
+      g.fillRect(0, 0, W, H);
+      g.fillStyle = "#e8b86d";
+      g.font = "bold 48px sans-serif";
+      g.textAlign = "center";
+      g.fillText(text, W / 2, H * 0.68);
+    }, w, 128);
+    addBox(null, new THREE.MeshStandardMaterial({ map: makeLabel("PLATFORM  9", 512), roughness: 0.35 }), 0, 4.35, -8, 4.4, 0.55, 0.12);
+    addBox(null, new THREE.MeshStandardMaterial({ map: makeLabel("NIGHT LINE  →  HARBOR", 700), roughness: 0.35 }), 0, 4.35, 16, 5.6, 0.5, 0.12);
+    addBox(null, matSign, 0, 3.7, -36.6, 3.2, 0.9, 0.1);
+    addBox(null, new THREE.MeshStandardMaterial({ map: makeLabel("23:47", 256), emissive: 0x224422, emissiveIntensity: 0.35 }), 0, 3.7, -36.52, 1.4, 0.4, 0.04);
+
+    // Fluorescent fixtures
+    for (let z = -36; z <= 36; z += 8) {
+      const fixture = addBox(null, metal, 0, 5.05, z, 4.6, 0.08, 0.42);
+      const tube = addBox(null, matGlow, 0, 4.96, z, 4.2, 0.05, 0.16);
+      const light = new THREE.PointLight(0xfff1c8, 6.4 * brightness, 18, 1.6);
+      light.position.set(0, 4.7, z);
+      scene.add(light);
+      platformLights.push(light);
+      void fixture; void tube;
+    }
+
+    // Tunnel mouths
+    [-42, 42].forEach((z) => {
+      addBox(null, matDark, 0, 2.2, z, 24, 7, 6);
+      const fogMat = new THREE.MeshBasicMaterial({ color: 0x050607 });
+      addBox(null, fogMat, 0, 2.2, z + Math.sign(z) * 2, 10.6, 5.2, 0.4);
+    });
+
+    // Parked car on +X track
+    const car = new THREE.Group();
+    const carBody = new THREE.Mesh(new THREE.BoxGeometry(2.6, 2.4, 14), new THREE.MeshStandardMaterial({ color: 0x8a8f78, roughness: 0.45, metalness: 0.25 }));
+    carBody.position.set(8.1, 0.35, -22);
+    const stripe = new THREE.Mesh(new THREE.BoxGeometry(2.64, 0.16, 14.05), new THREE.MeshStandardMaterial({ color: 0xc9a227, roughness: 0.4 }));
+    stripe.position.set(8.1, 0.55, -22);
+    const win = new THREE.Mesh(new THREE.BoxGeometry(2.62, 0.7, 12.4), matGlass);
+    win.position.set(8.1, 1.15, -22);
+    car.add(carBody, stripe, win);
+    scene.add(car);
+    worldMeshes.push(carBody);
+
+    // Stairs / blocked exit
+    addBox(null, matConc, 0, 0.7, 39.2, 4.4, 1.4, 2.4);
+    addBox(null, new THREE.MeshStandardMaterial({ color: 0x22262c, roughness: 0.5 }), 0, 1.6, 38.4, 4.2, 1.8, 0.12);
+
+    // Edge lights
+    for (let z = -38; z <= 38; z += 3) {
+      [-5.05, 5.05].forEach((x) => {
+        const d = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.04, 0.22), new THREE.MeshStandardMaterial({ color: 0xffd36a, emissive: 0xffb020, emissiveIntensity: 0.9 }));
+        d.position.set(x, 0.16, z);
+        scene.add(d);
+      });
+    }
+  }
+
+  function buildWeapon() {
+    weaponGroup = new THREE.Group();
+    const dark = new THREE.MeshStandardMaterial({ color: 0x1a1c20, metalness: 0.55, roughness: 0.35 });
+    const grip = new THREE.MeshStandardMaterial({ color: 0x2a221c, roughness: 0.7 });
+    const slide = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.09, 0.32), dark);
+    slide.position.set(0.22, -0.16, -0.42);
+    const body = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.07, 0.22), dark);
+    body.position.set(0.22, -0.21, -0.36);
+    const g = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.14, 0.08), grip);
+    g.position.set(0.22, -0.30, -0.28);
+    g.rotation.x = 0.18;
+    muzzle = new THREE.Object3D();
+    muzzle.position.set(0.22, -0.14, -0.60);
+    flashMesh = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 8), new THREE.MeshBasicMaterial({ color: 0xffeeaa }));
+    flashMesh.position.copy(muzzle.position);
+    flashMesh.visible = false;
+    flashLight = new THREE.PointLight(0xffcc66, 0, 6, 2);
+    flashLight.position.copy(muzzle.position);
+    weaponGroup.add(slide, body, g, muzzle, flashMesh, flashLight);
+    camera.add(weaponGroup);
+    scene.add(camera);
+  }
+
+  function makeZombie() {
+    const g = new THREE.Group();
+    const skin = new THREE.MeshStandardMaterial({ color: 0x6a7a4a, roughness: 0.92 });
+    const dark = new THREE.MeshStandardMaterial({ color: 0x2e3428, roughness: 0.85 });
+    const cloth = new THREE.MeshStandardMaterial({ color: 0x3a2f28, roughness: 0.9 });
+    const torso = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.72, 0.28), cloth);
+    torso.position.y = 1.15;
+    const head = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.3, 0.26), skin);
+    head.position.y = 1.68;
+    const eyeL = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.04, 0.04), new THREE.MeshStandardMaterial({ color: 0xff2a1a, emissive: 0xff2200, emissiveIntensity: 0.9 }));
+    const eyeR = eyeL.clone();
+    eyeL.position.set(-0.07, 1.70, 0.13);
+    eyeR.position.set(0.07, 1.70, 0.13);
+    const armL = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.62, 0.14), skin);
+    const armR = armL.clone();
+    armL.position.set(-0.34, 1.12, 0.04);
+    armR.position.set(0.34, 1.12, 0.04);
+    const legL = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.72, 0.18), dark);
+    const legR = legL.clone();
+    legL.position.set(-0.14, 0.38, 0);
+    legR.position.set(0.14, 0.38, 0);
+    g.add(torso, head, eyeL, eyeR, armL, armR, legL, legR);
+    g.userData.parts = { head, torso, armL, armR, legL, legR };
+    return g;
+  }
+
+  function spawnZombie(side) {
+    const z = side < 0 ? -36 : 36;
+    const x = (Math.random() * 7.2) - 3.6;
+    const mesh = makeZombie();
+    mesh.position.set(x, 0, z);
+    scene.add(mesh);
+    const hp = ZOMBIE_HP + (stats.wave - 1) * 6;
+    const speed = 1.55 + stats.wave * 0.18 + Math.random() * 0.25;
+    zombies.push({
+      mesh, hp, maxHp: hp, speed, hit: 0, attack: 0, dead: false, sink: 0,
+      bob: Math.random() * Math.PI * 2
+    });
+  }
+
+  function startWave(n) {
+    stats.wave = n;
+    remainingToSpawn = 4 + n * 2;
+    spawnTimer = 0.15;
+    waveSpawning = true;
+    betweenWaves = 0;
+    showBanner("Wave " + n, n === 1 ? "They're coming" : "More from the tunnels");
+    $("waveVal").textContent = String(n);
+  }
+
+  function showBanner(title, sub) {
+    $("banner").innerHTML = "<h2>" + title + "</h2><p>" + sub + "</p>";
+    $("banner").classList.add("show");
+    setTimeout(() => $("banner").classList.remove("show"), 2200);
+  }
+
+  function initAudio() {
+    if (audioCtx) return;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    audioCtx = new AC();
+    ambienceGain = audioCtx.createGain();
+    ambienceGain.gain.value = 0.045;
+    const buffer = audioCtx.createBuffer(1, audioCtx.sampleRate * 2, audioCtx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * 0.35;
+    const src = audioCtx.createBufferSource();
+    src.buffer = buffer; src.loop = true;
+    const filter = audioCtx.createBiquadFilter();
+    filter.type = "lowpass"; filter.frequency.value = 220;
+    src.connect(filter); filter.connect(ambienceGain); ambienceGain.connect(audioCtx.destination);
+    src.start();
+  }
+
+  function blip(freq, dur, type, vol, slide) {
+    if (!audioCtx) return;
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.type = type || "square";
+    o.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    if (slide) o.frequency.exponentialRampToValueAtTime(slide, audioCtx.currentTime + dur);
+    g.gain.setValueAtTime(vol || 0.08, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime + dur);
+  }
+
+  function noiseBurst(dur, vol, freq) {
+    if (!audioCtx) return;
+    const n = audioCtx.createBuffer(1, audioCtx.sampleRate * dur, audioCtx.sampleRate);
+    const d = n.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    const src = audioCtx.createBufferSource();
+    src.buffer = n;
+    const f = audioCtx.createBiquadFilter();
+    f.type = "bandpass"; f.frequency.value = freq || 1400; f.Q.value = 0.7;
+    const g = audioCtx.createGain();
+    g.gain.setValueAtTime(vol || 0.18, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+    src.connect(f); f.connect(g); g.connect(audioCtx.destination);
+    src.start();
+  }
+
+  function sfx(name) {
+    if (name === "shoot") { noiseBurst(0.09, 0.22, 1800); blip(180, 0.07, "sawtooth", 0.05, 60); }
+    if (name === "empty") blip(140, 0.05, "square", 0.04);
+    if (name === "reload") { blip(220, 0.06, "triangle", 0.05); setTimeout(() => blip(320, 0.05, "triangle", 0.05), 180); }
+    if (name === "hit") blip(90, 0.08, "sawtooth", 0.06, 40);
+    if (name === "hurt") { noiseBurst(0.12, 0.12, 400); blip(110, 0.12, "sawtooth", 0.07, 50); }
+    if (name === "dead") blip(70, 0.25, "sawtooth", 0.08, 30);
+    if (name === "moan") blip(70 + Math.random() * 30, 0.35, "sawtooth", 0.035, 45);
+  }
+
+  function updateHUD() {
+    $("hpVal").textContent = String(Math.max(0, Math.ceil(player.hp)));
+    $("hpFill").style.width = Math.max(0, player.hp) + "%";
+    $("magVal").textContent = String(gun.mag);
+    $("reserveVal").textContent = String(gun.reserve);
+    $("scoreVal").textContent = String(stats.score);
+    $("killVal").textContent = String(stats.kills);
+    $("waveVal").textContent = String(stats.wave);
+    $("reloadHint").classList.toggle("show", gun.mag === 0 && !gun.reloading && state === "playing");
+    const hurt = 1 - player.hp / 100;
+    $("vignette").style.boxShadow = "inset 0 0 140px rgba(90,0,0," + (hurt * 0.55).toFixed(2) + ")";
+  }
+
+  function collidePlayer(nx, nz) {
+    nx = Math.max(-10.6, Math.min(10.6, nx));
+    nz = Math.max(-37.5, Math.min(37.2, nz));
+    for (const p of pillars) {
+      const dx = nx - p.x, dz = nz - p.z;
+      const d = Math.hypot(dx, dz);
+      if (d < p.r + 0.28) {
+        const k = (p.r + 0.28) / (d || 0.001);
+        nx = p.x + dx * k;
+        nz = p.z + dz * k;
+      }
+    }
+    return { x: nx, z: nz };
+  }
+
+  function playerHeight() {
+    const pit = Math.abs(player.x) > 5.25;
+    return (pit ? -1.15 : 0) + 1.62;
+  }
+
+  function tryReload() {
+    if (state !== "playing" || gun.reloading) return;
+    if (gun.mag >= MAG_SIZE || gun.reserve <= 0) return;
+    gun.reloading = true;
+    gun.reloadT = 1.35;
+    sfx("reload");
+  }
+
+  function shoot() {
+    if (state !== "playing") return;
+    if (gun.reloading || gun.cooldown > 0) return;
+    if (gun.mag <= 0) { sfx("empty"); $("reloadHint").classList.add("show"); return; }
+    gun.mag--;
+    gun.cooldown = 0.16;
+    gun.recoil = 1;
+    pitch += 0.035;
+    yaw += (Math.random() - 0.5) * 0.012;
+    flashMesh.visible = true;
+    flashLight.intensity = 8;
+    sfx("shoot");
+
+    const origin = new THREE.Vector3();
+    camera.getWorldPosition(origin);
+    const dir = new THREE.Vector3();
+    camera.getWorldDirection(dir);
+    const ray = new THREE.Raycaster(origin, dir, 0.2, 80);
+    let hitZ = null, head = false, dist = 1e9;
+    for (const z of zombies) {
+      if (z.dead) continue;
+      const h = ray.intersectObject(z.mesh.userData.parts.head, false);
+      const b = ray.intersectObject(z.mesh.userData.parts.torso, false);
+      if (h[0] && h[0].distance < dist) { hitZ = z; head = true; dist = h[0].distance; }
+      else if (b[0] && b[0].distance < dist) { hitZ = z; head = false; dist = b[0].distance; }
+    }
+    let end = origin.clone().add(dir.clone().multiplyScalar(42));
+    if (hitZ) {
+      end = origin.clone().add(dir.clone().multiplyScalar(dist));
+      hitZ.hp -= head ? HEAD_DMG : BODY_DMG;
+      hitZ.hit = 0.12;
+      hitZ.mesh.position.x += dir.x * 0.18;
+      hitZ.mesh.position.z += dir.z * 0.18;
+      sfx("hit");
+      $("hitmark").classList.add("on");
+      setTimeout(() => $("hitmark").classList.remove("on"), 90);
+      if (hitZ.hp <= 0) killZombie(hitZ, head);
+    } else {
+      const worldHit = ray.intersectObjects(worldMeshes, true);
+      if (worldHit[0]) end = worldHit[0].point;
+    }
+    spawnTracer(origin.clone().add(dir.clone().multiplyScalar(0.7)), end);
+    updateHUD();
+  }
+
+  function spawnTracer(a, b) {
+    const geo = new THREE.BufferGeometry().setFromPoints([a, b]);
+    const mat = new THREE.LineBasicMaterial({ color: 0xffe08a, transparent: true, opacity: 0.95 });
+    const line = new THREE.Line(geo, mat);
+    scene.add(line);
+    tracers.push({ line, mat, t: 0.12 });
+  }
+
+  function killZombie(z, head) {
+    z.dead = true;
+    z.sink = 0;
+    stats.kills++;
+    stats.score += head ? 150 : 100;
+    z.mesh.rotation.x = 1.15;
+    z.mesh.position.y = 0.15;
+    sfx("dead");
+    updateHUD();
+  }
+
+  function hurtPlayer(amt) {
+    if (player.invuln > 0 || state !== "playing") return;
+    player.hp -= amt;
+    player.invuln = 0.35;
+    sfx("hurt");
+    $("dmgFlash").style.opacity = "1";
+    setTimeout(() => { $("dmgFlash").style.opacity = "0"; }, 90);
+    updateHUD();
+    if (player.hp <= 0) onPlayerDeath();
+  }
+
+  function onPlayerDeath() {
+    player.hp = 0;
+    document.exitPointerLock();
+    keys.KeyW = keys.KeyA = keys.KeyS = keys.KeyD = keys.ShiftLeft = false;
+    if (!player.usedRevive) {
+      state = "revive";
+      openRevive();
+    } else {
+      showGameOver();
+    }
+    updateHUD();
+  }
+
+  function openRevive() {
+    $("reviveTitle").textContent = CAET_REVIVE.title;
+    $("reviveStem").textContent = CAET_REVIVE.stem;
+    const box = $("reviveChoices");
+    box.innerHTML = "";
+    CAET_REVIVE.choices.forEach((c) => {
+      const btn = document.createElement("button");
+      btn.innerHTML = "<b>" + c.id + "</b>" + c.text;
+      btn.onclick = () => answerRevive(c.id);
+      box.appendChild(btn);
+    });
+    $("hud").classList.add("hidden");
+    $("revive").classList.remove("hidden");
+    $("paused").classList.add("hidden");
+  }
+
+  function answerRevive(id) {
+    $("revive").classList.add("hidden");
+    if (id === CAET_REVIVE.correctChoiceId) {
+      player.usedRevive = true;
+      player.hp = 60;
+      player.invuln = 2.4;
+      state = "playing";
+      $("hud").classList.remove("hidden");
+      showBanner("Revived", "Placeholder item passed — back on your feet");
+      updateHUD();
+      renderer.domElement.requestPointerLock();
+    } else {
+      showGameOver();
+    }
+  }
+
+  function showGameOver() {
+    state = "dead";
+    $("hud").classList.add("hidden");
+    $("revive").classList.add("hidden");
+    $("paused").classList.add("hidden");
+    $("endScore").textContent = String(stats.score);
+    $("endKills").textContent = String(stats.kills);
+    $("endWave").textContent = String(stats.wave);
+    $("dead").classList.remove("hidden");
+  }
+
+  function resetRun() {
+    zombies.forEach((z) => scene.remove(z.mesh));
+    zombies = [];
+    tracers.forEach((t) => scene.remove(t.line));
+    tracers.length = 0;
+    player.x = 0; player.z = 10; player.hp = 100; player.invuln = 0; player.usedRevive = false;
+    yaw = 0; pitch = 0;
+    gun.mag = MAG_SIZE; gun.reserve = START_RESERVE; gun.reloading = false; gun.reloadT = 0; gun.cooldown = 0; gun.recoil = 0;
+    stats.score = 0; stats.kills = 0; stats.wave = 1;
+    remainingToSpawn = 0; waveSpawning = false; betweenWaves = 0;
+    $("dead").classList.add("hidden");
+    $("revive").classList.add("hidden");
+    $("paused").classList.add("hidden");
+    $("start").classList.add("hidden");
+    $("hud").classList.remove("hidden");
+    state = "playing";
+    updateHUD();
+    startWave(1);
+    renderer.domElement.requestPointerLock();
+  }
+
+  function updateZombies(dt) {
+    const px = player.x, pz = player.z;
+    let living = 0;
+    for (const z of zombies) {
+      if (z.dead) {
+        z.sink += dt;
+        z.mesh.position.y -= dt * 0.35;
+        z.mesh.traverse((o) => {
+          if (o.material && o.material.transparent !== undefined) {
+            o.material.transparent = true;
+            o.material.opacity = Math.max(0, 1 - z.sink * 0.45);
+          }
         });
-    </script>
+        if (z.sink > 2.4) { scene.remove(z.mesh); z.gone = true; }
+        continue;
+      }
+      living++;
+      z.bob += dt * 6;
+      const dx = px - z.mesh.position.x;
+      const dz = pz - z.mesh.position.z;
+      const dist = Math.hypot(dx, dz) || 0.001;
+      const nx = dx / dist, nz = dz / dist;
+      z.mesh.rotation.y = Math.atan2(nx, nz);
+      if (dist > 1.35) {
+        z.mesh.position.x += nx * z.speed * dt;
+        z.mesh.position.z += nz * z.speed * dt;
+        z.mesh.position.x = Math.max(-4.6, Math.min(4.6, z.mesh.position.x));
+      } else {
+        z.attack -= dt;
+        if (z.attack <= 0) {
+          z.attack = 0.75;
+          hurtPlayer(14 + stats.wave);
+          sfx("moan");
+        }
+      }
+      const parts = z.mesh.userData.parts;
+      parts.armL.rotation.x = Math.sin(z.bob) * 0.5 - 0.7;
+      parts.armR.rotation.x = Math.sin(z.bob + 1.2) * 0.5 - 0.55;
+      parts.legL.rotation.x = Math.sin(z.bob) * 0.45;
+      parts.legR.rotation.x = Math.sin(z.bob + Math.PI) * 0.45;
+      if (z.hit > 0) {
+        z.hit -= dt;
+        z.mesh.traverse((o) => { if (o.material && o.material.emissive) o.material.emissive.setHex(z.hit > 0 ? 0x551111 : 0x000000); });
+      }
+      if (Math.random() < dt * 0.08) sfx("moan");
+    }
+    zombies = zombies.filter((z) => !z.gone);
+
+    if (waveSpawning) {
+      spawnTimer -= dt;
+      if (spawnTimer <= 0 && remainingToSpawn > 0) {
+        spawnZombie(remainingToSpawn % 2 === 0 ? -1 : 1);
+        remainingToSpawn--;
+        spawnTimer = Math.max(0.45, 1.05 - stats.wave * 0.08);
+      }
+      if (remainingToSpawn <= 0) waveSpawning = false;
+    } else if (state === "playing" && living === 0 && remainingToSpawn <= 0) {
+      betweenWaves += dt;
+      if (betweenWaves > 2.2) startWave(stats.wave + 1);
+    }
+  }
+
+  function updateWeapon(dt) {
+    if (gun.cooldown > 0) gun.cooldown -= dt;
+    if (gun.reloading) {
+      gun.reloadT -= dt;
+      weaponGroup.rotation.z = -0.45;
+      weaponGroup.position.y = -0.08;
+      if (gun.reloadT <= 0) {
+        const need = MAG_SIZE - gun.mag;
+        const take = Math.min(need, gun.reserve);
+        gun.mag += take;
+        gun.reserve -= take;
+        gun.reloading = false;
+        updateHUD();
+      }
+    } else {
+      gun.recoil = Math.max(0, gun.recoil - dt * 6);
+      weaponGroup.position.set(0.02 + gun.recoil * 0.01, -0.02 + gun.recoil * 0.04, gun.recoil * 0.08);
+      weaponGroup.rotation.set(-gun.recoil * 0.18, 0.04, 0.02);
+    }
+    if (flashLight.intensity > 0) {
+      flashLight.intensity = Math.max(0, flashLight.intensity - dt * 50);
+      if (flashLight.intensity <= 0.2) flashMesh.visible = false;
+    }
+    for (let i = tracers.length - 1; i >= 0; i--) {
+      tracers[i].t -= dt;
+      tracers[i].mat.opacity = Math.max(0, tracers[i].t * 8);
+      if (tracers[i].t <= 0) { scene.remove(tracers[i].line); tracers.splice(i, 1); }
+    }
+  }
+
+  function tick() {
+    requestAnimationFrame(tick);
+    const dt = Math.min(0.033, clock.getDelta());
+    const flicker = platformLights[3];
+    if (flicker) flicker.intensity = (2.2 + Math.sin(performance.now() * 0.02) * 1.4 + (Math.random() < 0.02 ? -2 : 0)) * brightness;
+
+    if (state === "playing") {
+      const sprint = !!(keys.ShiftLeft || keys.ShiftRight);
+      const speed = (sprint ? SPRINT : WALK);
+      let mx = 0, mz = 0;
+      if (keys.KeyW || keys.ArrowUp) mz -= 1;
+      if (keys.KeyS || keys.ArrowDown) mz += 1;
+      if (keys.KeyA || keys.ArrowLeft) mx -= 1;
+      if (keys.KeyD || keys.ArrowRight) mx += 1;
+      if (mx || mz) {
+        const len = Math.hypot(mx, mz);
+        mx /= len; mz /= len;
+        const fx = -Math.sin(yaw), fz = -Math.cos(yaw);
+        const rx = Math.cos(yaw), rz = -Math.sin(yaw);
+        const pos = collidePlayer(player.x + (fx * mz + rx * mx) * speed * dt, player.z + (fz * mz + rz * mx) * speed * dt);
+        player.x = pos.x; player.z = pos.z;
+      }
+      player.invuln = Math.max(0, player.invuln - dt);
+      camera.position.set(player.x, playerHeight(), player.z);
+      camera.rotation.order = "YXZ";
+      camera.rotation.y = yaw;
+      camera.rotation.x = pitch;
+      camera.fov = sprint ? 78 : 72;
+      camera.updateProjectionMatrix();
+      updateZombies(dt);
+      updateWeapon(dt);
+    } else {
+      camera.position.set(player.x, playerHeight(), player.z);
+      camera.rotation.order = "YXZ";
+      camera.rotation.y = yaw;
+      camera.rotation.x = pitch;
+      updateWeapon(dt * 0.2);
+    }
+    renderer.render(scene, camera);
+  }
+
+  function init() {
+    scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x07080a);
+    scene.fog = new THREE.Fog(0x07080a, 18, 62);
+    camera = new THREE.PerspectiveCamera(72, innerWidth / innerHeight, 0.08, 120);
+    renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(innerWidth, innerHeight);
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.05;
+    document.body.prepend(renderer.domElement);
+
+    ambient = new THREE.AmbientLight(0x6a6e78, 0.12);
+    hemi = new THREE.HemisphereLight(0xb8c4d4, 0x1a1612, 0.14);
+    fill = new THREE.DirectionalLight(0xffe6b0, 0.22);
+    fill.position.set(-4, 6, 8);
+    scene.add(ambient, hemi, fill);
+
+    buildStation();
+    buildWeapon();
+    applyBrightness();
+    clock = new THREE.Clock();
+    camera.position.set(0, 1.62, 10);
+    tick();
+  }
+
+  window.addEventListener("resize", () => {
+    if (!camera) return;
+    camera.aspect = innerWidth / innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(innerWidth, innerHeight);
+  });
+
+  document.addEventListener("keydown", (e) => {
+    keys[e.code] = true;
+    if (e.code === "KeyR") tryReload();
+    if (e.code === "Escape" && state === "playing") {
+      document.exitPointerLock();
+    }
+  });
+  document.addEventListener("keyup", (e) => { keys[e.code] = false; });
+
+  document.addEventListener("mousemove", (e) => {
+    if (state !== "playing") return;
+    if (document.pointerLockElement !== renderer.domElement) return;
+    yaw -= e.movementX * 0.0022;
+    pitch -= e.movementY * 0.0022;
+    pitch = Math.max(-1.35, Math.min(1.35, pitch));
+  });
+
+  document.addEventListener("mousedown", (e) => {
+    if (e.button !== 0) return;
+    if (state === "playing" && document.pointerLockElement === renderer.domElement) shoot();
+  });
+
+  document.addEventListener("pointerlockchange", () => {
+    if (state !== "playing") return;
+    if (document.pointerLockElement !== renderer.domElement) {
+      state = "paused";
+      $("paused").classList.remove("hidden");
+    }
+  });
+
+  $("brightness").addEventListener("input", (e) => {
+    brightness = Number(e.target.value) / 100;
+    applyBrightness();
+  });
+
+  $("enterBtn").onclick = () => { initAudio(); resetRun(); };
+  $("resumeBtn").onclick = () => {
+    if (state === "paused") {
+      state = "playing";
+      $("paused").classList.add("hidden");
+      renderer.domElement.requestPointerLock();
+    }
+  };
+  $("restartBtn").onclick = () => { initAudio(); resetRun(); };
+
+  init();
+  </script>
 </body>
 </html>
